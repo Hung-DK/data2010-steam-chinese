@@ -106,6 +106,7 @@ Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to
 - Prices in A are sale prices (Hades 7.49 = 24.99 at -70%) → list price.
 - Junk in language and tag cells (`[b]*[/b]`, HTML) → removed.
 - One genre label is written two ways ("Free To Play" in snapshot A, "Free to Play" in snapshot C and in the tags) → compared in lower case.
+- Some games list (almost) every Steam language (2,009 games in A list 100 or more, only 61 list 40-99) → most likely a bulk listing → dropped (>= 100 languages).
 - One language renamed between the snapshots ("Portuguese" in C = "Portuguese - Portugal" in A) → the new name is used in both.
 - No id or repeated id → row dropped (first kept); none in the current data. Unreadable date → missing.
 
@@ -128,7 +129,8 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | keep >= 10 reviews | below that, reach is noise | 50,160 |
 | keep released >= 1 year before the snapshot | time to collect reviews | 49,838 |
 | keep games with genre, price and year | needed to compare similar games; not imputed because: an invented value → wrong comparison | 48,371 |
-| drop Traditional-Chinese-only (A only) | neither "with" nor "without" Simplified Chinese | 47,603 |
+| drop games listing >= 100 languages | bulk listing of every Steam language; 100 because: almost no game lists 40-99 | 47,932 |
+| drop Traditional-Chinese-only (A only) | neither "with" nor "without" Simplified Chinese | 47,164 |
 
 **Chinese-first games**
 - **Rules:** a game is flagged if
@@ -142,7 +144,7 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 **Not changed**
 - Very large review counts are kept because: they are real; EDA uses medians.
 
-**Output:** `pcd_games_clean` (47,603 games, 15,178 with Simplified Chinese)
+**Output:** `pcd_games_clean` (47,164 games, 14,739 with Simplified Chinese)
 
 **Data dictionary**
 
@@ -172,12 +174,12 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 
 - **Rule:** follow games with no Chinese in C to A, one row per game; flag what each game added.
 - **Reason:** every game gains reviews over time anyway → SQ2 compares games that added Simplified Chinese with games that did not.
-- **Games:** C filtered as A (3.1.8), no Chinese in C, still in A. Characteristics from C because: the state before adding Chinese.
+- **Games:** C filtered as A (3.1.8), no Chinese in C, still in A, fewer than 100 languages in A. Characteristics from C because: the state before adding Chinese.
 - **Dropped:** 0 reviews in A because: delisted → -100% growth is not real.
 - **Growth** = (reviews in A - reviews in C) / reviews in C.
-- **Flags:** `added_zh` = added Simplified Chinese; `added_other_lang` = added another language (also only Traditional Chinese) because: a game that adds any language is being updated, which may also bring reviews → SQ2 must be able to hold it fixed. Not a hand-made list of "major" languages because: it cannot be justified from the data.
+- **Languages added:** `added_zh` = added Simplified Chinese; `n_other_langs_added_bin` = number of other languages added (0, 1-4, 5+, same ranges as 3.1.7) because: a game that adds Chinese often adds other languages too → SQ2 compares games in the same range. Not a hand-made list of "major" languages because: it cannot be justified from the data.
 
-**Output:** `pcd_sq2_panel` (22,808 games; 532 added Simplified Chinese, 861 added another language)
+**Output:** `pcd_sq2_panel` (22,597 games; 321 added Simplified Chinese)
 
 **Data dictionary**
 
@@ -193,11 +195,11 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | `reviews_a` | reviews in A (2026-06-20) |
 | `growth` | (reviews_a - reviews_c) / reviews_c |
 | `added_zh` | 1 = added Simplified Chinese between C and A |
-| `added_other_lang` | 1 = added a language other than Simplified Chinese between C and A |
+| `n_other_langs_added_bin` | number of languages added between C and A other than Simplified Chinese: 0, 1-4, 5+ |
 
 **First 3 rows**
 
-| app_id | name | genre_group | year_band | price_tier | n_other_langs_bin | reviews_c | reviews_a | growth | added_zh | added_other_lang |
+| app_id | name | genre_group | year_band | price_tier | n_other_langs_bin | reviews_c | reviews_a | growth | added_zh | n_other_langs_added_bin |
 |---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 30 | Day of Defeat | Action | <=2017 | <$5 | 1-4 | 5745 | 7102 | 0.236205 | 0 | 0 |
 | 50 | Half-Life: Opposing Force | Action | <=2017 | <$5 | 1-4 | 15051 | 25561 | 0.698292 | 0 | 0 |
@@ -209,8 +211,8 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 
 | Table | One row per | Used for | Rows |
 |---|---|---|---:|
-| `pcd_games_clean` | game of snapshot A after cleaning | SQ1 | 47,603 |
-| `pcd_sq2_panel` | game followed from C to A | SQ2 | 22,808 |
+| `pcd_games_clean` | game of snapshot A after cleaning | SQ1 | 47,164 |
+| `pcd_sq2_panel` | game followed from C to A | SQ2 | 22,597 |
 
 ## 4. Data analysis / EDA
 
@@ -222,8 +224,8 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | 4.1.2 | histogram of reviews, normal and log scale | how skewed reviews are → medians or a log scale |
 | 4.1.3 | % with Simplified Chinese by year, price, other languages | confounders that SQ1 must hold fixed |
 | 4.1.4 | median reviews with vs without Chinese, all and per genre | raw gap → first look at SQ1 |
-| 4.2.1 | games by what they added (Simplified Chinese / another language only / nothing) per genre | genres with enough games for SQ2 |
-| 4.2.2 | median growth by what the games added, all and per genre | whether adding any language goes with more growth; raw gap → first look at SQ2 |
+| 4.2.1 | games that added / did not add Simplified Chinese, by number of other languages added (0, 1-4, 5+) and by genre | both sides in every range; genres with enough games for SQ2 (>= 30) |
+| 4.2.2 | median growth of reviews, added vs did not add Simplified Chinese, by range of other languages added (not by genre: groups too small) | gap inside each range → first look at SQ2 |
 
 ## 5. Data modelling
 
@@ -238,6 +240,7 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 - SQ2 does not hold price fixed.
 - Single- vs multiplayer is not held fixed.
 - The date a language was added is unknown (between 2024-01 and 2026-06).
+- SQ2: only 60 games added 5+ other languages without Simplified Chinese → the comparison in that range is the weakest.
 - Chinese-first games: dataset too large to check row by row → found by two rules. A Chinese
   studio with an English name and an English release (Black Myth: Wukong) is missed.
 - Genre = Steam's own genre list, so there is no Visual Novel or Puzzle group: those games (the most text-heavy ones)
