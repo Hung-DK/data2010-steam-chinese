@@ -4,7 +4,7 @@ DATA2010 Data Science Programming, final project.
 
 - **Question:** should a Steam game support Simplified Chinese, for which genres, and when?
 - **Data:** two snapshots of the Steam catalogue (2024-01-11 and 2026-06-20).
-- **Approach:** reach = number of reviews. SQ1 compares games with and without Simplified Chinese, holding genre, release year, price and number of other languages fixed (linear regression); SQ2 does the same for games that added Simplified Chinese after launch vs games that did not.
+- **Approach:** reach = number of reviews. SQ1 compares games with and without Simplified Chinese; SQ2 compares games that added Simplified Chinese after launch with games that did not.
 
 The notebook `scripts/steam_chinese_analysis.ipynb` has the same sections as this file.
 
@@ -140,7 +140,7 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
   - names with kana because: kana = Japanese.
 
 **Not changed**
-- Very large review counts are kept because: they are real; EDA uses medians and the models log reviews.
+- Very large review counts are kept because: they are real; EDA uses medians.
 
 **Output:** `pcd_games_clean` (47,603 games, 15,178 with Simplified Chinese)
 
@@ -175,7 +175,7 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 - **Games:** C filtered as A (3.1.8), no Chinese in C, still in A. Characteristics from C because: the state before adding Chinese.
 - **Dropped:** 0 reviews in A because: delisted → -100% growth is not real.
 - **Growth** = (reviews in A - reviews in C) / reviews in C.
-- **Flags:** `added_zh` = added Simplified Chinese; `added_other_lang` = added another language (also only Traditional Chinese) because: a game that adds any language is being updated, which may also bring reviews → the SQ2 model holds it fixed. Not a hand-made list of "major" languages because: it cannot be justified from the data.
+- **Flags:** `added_zh` = added Simplified Chinese; `added_other_lang` = added another language (also only Traditional Chinese) because: a game that adds any language is being updated, which may also bring reviews → SQ2 must be able to hold it fixed. Not a hand-made list of "major" languages because: it cannot be justified from the data.
 
 **Output:** `pcd_sq2_panel` (22,808 games; 532 added Simplified Chinese, 861 added another language)
 
@@ -219,10 +219,10 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | Step | What | Looks for |
 |---|---|---|
 | 4.1.1 | games, numeric columns, games per genre | size of the data; genres with few games |
-| 4.1.2 | histogram of reviews, normal and log scale | how skewed reviews are → log reviews in the model |
-| 4.1.3 | % with Simplified Chinese by year, price, other languages | confounders the SQ1 model must hold fixed |
+| 4.1.2 | histogram of reviews, normal and log scale | how skewed reviews are → medians or a log scale |
+| 4.1.3 | % with Simplified Chinese by year, price, other languages | confounders that SQ1 must hold fixed |
 | 4.1.4 | median reviews with vs without Chinese, all and per genre | raw gap → first look at SQ1 |
-| 4.2.1 | games by what they added (Simplified Chinese / another language only / nothing) per genre | genres with enough games for SQ2 (>= 30) |
+| 4.2.1 | games by what they added (Simplified Chinese / another language only / nothing) per genre | genres with enough games for SQ2 |
 | 4.2.2 | median growth by what the games added, all and per genre | whether adding any language goes with more growth; raw gap → first look at SQ2 |
 
 ## 5. Data modelling
