@@ -4,7 +4,7 @@ DATA2010 Data Science Programming, final project.
 
 - **Question:** should a Steam game support Simplified Chinese, for which genres, and when?
 - **Data:** two snapshots of the Steam catalogue (2024-01-11 and 2026-06-20).
-- **Approach:** reach = number of reviews. SQ1 compares games with and without Simplified Chinese inside groups of similar games; SQ2 compares games that added Simplified Chinese after launch with similar games that did not.
+- **Approach:** reach = number of reviews. SQ1 compares games with and without Simplified Chinese; SQ2 compares games that added Simplified Chinese after launch with games that did not.
 
 The notebook `scripts/steam_chinese_analysis.ipynb` has the same sections as this file.
 
@@ -106,6 +106,7 @@ Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to
 - Prices in A are sale prices (Hades 7.49 = 24.99 at -70%) → list price.
 - Junk in language and tag cells (`[b]*[/b]`, HTML) → removed.
 - One genre label is written two ways ("Free To Play" in snapshot A, "Free to Play" in snapshot C and in the tags) → compared in lower case.
+- Some games list (almost) every Steam language (2,009 games in A list 100 or more, only 61 list 40-99) → most likely a bulk listing → dropped (>= 100 languages).
 - One language renamed between the snapshots ("Portuguese" in C = "Portuguese - Portugal" in A) → the new name is used in both.
 - No id or repeated id → row dropped (first kept); none in the current data. Unreadable date → missing.
 
@@ -127,8 +128,9 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | drop Early Access | unfinished game | 110,107 |
 | keep >= 10 reviews | below that, reach is noise | 50,160 |
 | keep released >= 1 year before the snapshot | time to collect reviews | 49,838 |
-| keep games with genre, price and year | needed to form groups; not imputed because: an invented value → wrong group | 48,371 |
-| drop Traditional-Chinese-only (A only) | neither "with" nor "without" Simplified Chinese | 47,603 |
+| keep games with genre, price and year | needed to compare similar games; not imputed because: an invented value → wrong comparison | 48,371 |
+| drop games listing >= 100 languages | bulk listing of every Steam language; 100 because: almost no game lists 40-99 | 47,932 |
+| drop Traditional-Chinese-only (A only) | neither "with" nor "without" Simplified Chinese | 47,164 |
 
 **Chinese-first games**
 - **Rules:** a game is flagged if
@@ -140,9 +142,9 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
   - names with kana because: kana = Japanese.
 
 **Not changed**
-- Very large review counts are kept because: they are real; comparisons use medians.
+- Very large review counts are kept because: they are real; EDA uses medians.
 
-**Output:** `pcd_games_clean` (47,603 games, 15,178 with Simplified Chinese)
+**Output:** `pcd_games_clean` (47,164 games, 14,739 with Simplified Chinese)
 
 **Data dictionary**
 
@@ -168,90 +170,62 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 | 20 | Team Fortress Classic | Action | 1999 | <=2017 | 4.96 | <$5 | 6 | 5+ | 1 | 8738 |
 | 30 | Day of Defeat | Action | 2003 | <=2017 | 4.96 | <$5 | 4 | 1-4 | 0 | 7102 |
 
-### 3.2 SQ1 groups: similar games, with vs without Chinese
+### 3.2 SQ2 panel: games followed from C to A
 
-- **Rule:** compare games with and without Chinese only inside groups of similar games.
-- **Reason:** bigger games are both translated more and reviewed more.
-- **Group** = genre x price tier x year band x other languages.
-  - Genre: audience size and amount of text differ.
-  - Price tier: stands in for budget and studio size.
-  - Year band: older games had more time to collect reviews.
-  - Other languages: bigger games ship in more languages.
-- **Per side:** number of games and median reviews. Medians because: review counts are very skewed.
-- **Eligible group** = >= 10 games per side because: fewer → one game moves the median.
-- The two sides are compared in section 5.1.
-
-**Output:** `pcd_sq1_groups` (518 groups, 202 eligible)
-
-**Data dictionary**
-
-| Column | Description |
-|---|---|
-| `group_id` | group name: genre \| year band \| price tier \| other languages, e.g. "Action \| <=2017 \| <$5 \| 5+" |
-| `genre_group` | genre of the group |
-| `year_band` | year range of the group (as in `pcd_games_clean`) |
-| `price_tier` | price range of the group |
-| `n_other_langs_bin` | other-languages range of the group |
-| `n_zh` | number of games with Simplified Chinese |
-| `n_no_zh` | number of games without Chinese |
-| `median_reviews_zh` | median reviews of games with Chinese |
-| `median_reviews_no_zh` | median reviews of games without Chinese |
-| `eligible` | True if the group has >= 10 games on each side |
-
-**First 3 rows**
-
-| group_id | genre_group | year_band | price_tier | n_other_langs_bin | n_zh | n_no_zh | median_reviews_zh | median_reviews_no_zh | eligible |
-|:---|:---|---:|---:|---:|---:|---:|---:|---:|:---|
-| Action \| <=2017 \| free \| 0 | Action | <=2017 | free | 0 | 7 | 279 | 43 | 79 | False |
-| Action \| <=2017 \| free \| 1-4 | Action | <=2017 | free | 1-4 | 8 | 82 | 186.5 | 302 | False |
-| Action \| <=2017 \| free \| 5+ | Action | <=2017 | free | 5+ | 55 | 36 | 9937 | 1186.5 | True |
-
-### 3.3 SQ2 groups: similar games, added Chinese after launch vs did not
-
-- **Rule:** follow games with no Chinese in C to A; compare those that added Chinese (treated) with similar games that did not (control).
-- **Reason for a control:** every game gains reviews over time anyway.
-- **Games:** C filtered as A (3.1.8), no Chinese in C, still in A. Characteristics from C because: the state before adding Chinese.
+- **Rule:** follow games with no Chinese in C to A, one row per game; flag what each game added.
+- **Reason:** every game gains reviews over time anyway → SQ2 compares games that added Simplified Chinese with games that did not.
+- **Games:** C filtered as A (3.1.8), no Chinese in C, still in A, fewer than 100 languages in A. Characteristics from C because: the state before adding Chinese.
 - **Dropped:** 0 reviews in A because: delisted → -100% growth is not real.
 - **Growth** = (reviews in A - reviews in C) / reviews in C.
-- **Treated** = added Simplified Chinese. **Control** = language list unchanged. **Excluded** = added another language (also only Traditional Chinese) because: own localisation push → not a clean control. Not a hand-made list of "major" languages because: it cannot be justified from the data.
-- **Group** = genre x year band.
-- **Per side (treated / control):** number of games and median growth. Eligible = >= 10 games per side.
-- The two sides are compared in section 5.2.
+- **Languages added:** `added_zh` = added Simplified Chinese; `n_other_langs_added_bin` = number of other languages added (0, 1-4, 5+, same ranges as 3.1.7) because: a game that adds Chinese often adds other languages too → SQ2 compares games in the same range. Not a hand-made list of "major" languages because: it cannot be justified from the data.
 
-**Output:** `pcd_sq2_groups` (36 groups, 19 eligible)
+**Output:** `pcd_sq2_panel` (22,597 games; 321 added Simplified Chinese)
 
 **Data dictionary**
 
 | Column | Description |
 |---|---|
-| `group_id_sq2` | group name: genre \| year band, e.g. "Action \| <=2017" |
-| `genre_group` | genre of the group |
-| `year_band` | year range of the group (as in `pcd_games_clean`) |
-| `n_treated` | number of games that added Simplified Chinese (532 in total) |
-| `n_control` | number of games whose language list did not change |
-| `median_growth_treated` | median review growth of the treated games |
-| `median_growth_control` | median review growth of the control games |
-| `eligible` | True if the group has >= 10 games on each side |
+| `app_id` | Steam application id |
+| `name` | game title |
+| `genre_group` | Steam genre (as in `pcd_games_clean`) |
+| `year_band` | release-year range |
+| `price_tier` | list-price range in C |
+| `n_other_langs_bin` | range of other languages in C |
+| `reviews_c` | reviews in C (2024-01-11) |
+| `reviews_a` | reviews in A (2026-06-20) |
+| `growth` | (reviews_a - reviews_c) / reviews_c |
+| `added_zh` | 1 = added Simplified Chinese between C and A |
+| `n_other_langs_added_bin` | number of languages added between C and A other than Simplified Chinese: 0, 1-4, 5+ |
 
 **First 3 rows**
 
-| group_id_sq2 | genre_group | year_band | n_treated | n_control | median_growth_treated | median_growth_control | eligible |
-|:---|:---|---:|---:|---:|---:|---:|:---|
-| Action \| <=2017 | Action | <=2017 | 29 | 3133 | 0.166134 | 0.104465 | True |
-| Action \| 2018-2019 | Action | 2018-2019 | 21 | 1617 | 0.17931 | 0.142857 | True |
-| Action \| 2020-2021 | Action | 2020-2021 | 38 | 1410 | 0.296376 | 0.25 | True |
+| app_id | name | genre_group | year_band | price_tier | n_other_langs_bin | reviews_c | reviews_a | growth | added_zh | n_other_langs_added_bin |
+|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 30 | Day of Defeat | Action | <=2017 | <$5 | 1-4 | 5745 | 7102 | 0.236205 | 0 | 0 |
+| 50 | Half-Life: Opposing Force | Action | <=2017 | <$5 | 1-4 | 15051 | 25561 | 0.698292 | 0 | 0 |
+| 130 | Half-Life: Blue Shift | Action | <=2017 | <$5 | 1-4 | 11221 | 18794 | 0.674895 | 0 | 0 |
 
-### 3.4 Save the tables
+### 3.3 Save the tables
 
-- The three output tables are written to `outputs/tables/` as csv, never edited by hand.
+- The two output tables are written to `outputs/tables/` as csv, never edited by hand.
 
-| Table | One row per | Rows |
-|---|---|---:|
-| `pcd_games_clean` | game of snapshot A after cleaning | 47,603 |
-| `pcd_sq1_groups` | SQ1 group of similar games | 518 |
-| `pcd_sq2_groups` | SQ2 group of similar games | 36 |
+| Table | One row per | Used for | Rows |
+|---|---|---|---:|
+| `pcd_games_clean` | game of snapshot A after cleaning | SQ1 | 47,164 |
+| `pcd_sq2_panel` | game followed from C to A | SQ2 | 22,597 |
 
 ## 4. Data analysis / EDA
+
+- Describes the two tables and the **raw** differences, before the confounders are held fixed (that is section 5). Figures in `outputs/eda/`.
+
+| Step | What | Looks for |
+|---|---|---|
+| 4.1.1 | games, numeric columns, games per genre | size of the data; genres with few games |
+| 4.1.2 | histogram of reviews, normal and log scale | how skewed reviews are → medians or a log scale |
+| 4.1.3 | % with Simplified Chinese by year, price, other languages | confounders that SQ1 must hold fixed |
+| 4.1.4 | median reviews with vs without Chinese, all and per genre | raw gap → first look at SQ1 |
+| 4.2.1 | games that added / did not add Simplified Chinese, by number of other languages added (0, 1-4, 5+) and by genre | both sides in every range; genres with enough games for SQ2 (>= 30) |
+| 4.2.2 | median growth of reviews, added vs did not add Simplified Chinese, by range of other languages added (not by genre: groups too small) | gap inside each range → first look at SQ2 |
 
 ## 5. Data modelling
 
@@ -266,6 +240,7 @@ Applied in this order (notebook 3.1.8); games left in snapshot A after each rule
 - SQ2 does not hold price fixed.
 - Single- vs multiplayer is not held fixed.
 - The date a language was added is unknown (between 2024-01 and 2026-06).
+- SQ2: only 60 games added 5+ other languages without Simplified Chinese → the comparison in that range is the weakest.
 - Chinese-first games: dataset too large to check row by row → found by two rules. A Chinese
   studio with an English name and an English release (Black Myth: Wukong) is missed.
 - Genre = Steam's own genre list, so there is no Visual Novel or Puzzle group: those games (the most text-heavy ones)
