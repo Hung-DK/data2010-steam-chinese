@@ -1,0 +1,7 @@
+genre,number of training games,number of training games that added Chinese,% more reviews after adding Chinese,could be as low as (%),could be as high as (%),more than 0% more reviews?
+RPG,1270,28,24.4,-15.4,83.1,not sure
+Casual,3796,42,12.4,-12.2,43.7,not sure
+Adventure,3694,61,12.3,-7.4,36.3,not sure
+Action,5361,59,7.6,-12.7,32.6,not sure
+Strategy,1857,26,-2.3,-25.0,27.3,not sure
+Simulation,1305,29,-20.5,-45.6,16.1,not sure

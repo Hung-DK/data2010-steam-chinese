@@ -1,4 +1,4 @@
-app_id,name,genre_group,year_band,price_tier,n_other_langs_bin,reviews_c,reviews_a,growth,added_zh,n_other_langs_added_bin
+app_id,name,genre_group,year_band,price_tier,n_other_langs_bin,reviews_before_add_chinese,reviews_after_add_chinese,growth,added_zh,n_other_langs_added_bin
 30,Day of Defeat,Action,<=2017,<$5,1-4,5745,7102,0.236205,0,0
 50,Half-Life: Opposing Force,Action,<=2017,<$5,1-4,15051,25561,0.698292,0,0
 130,Half-Life: Blue Shift,Action,<=2017,<$5,1-4,11221,18794,0.674895,0,0

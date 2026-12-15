@@ -1,0 +1,7 @@
+genre,number of test games,R2 on the training games,R2 on the test games
+Action,1303,0.98,0.98
+Adventure,891,0.97,0.97
+Casual,991,0.95,0.95
+RPG,358,0.98,0.96
+Simulation,355,0.97,0.95
+Strategy,431,0.98,0.98

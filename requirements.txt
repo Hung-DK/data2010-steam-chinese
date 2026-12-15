@@ -3,5 +3,7 @@ pandas==3.0.5
 numpy==2.5.3
 pyarrow==26.0.1     # pandas uses it for text columns
 matplotlib==3.11.2  # figures
+scikit-learn==1.10.0  # split into training and test games (section 5)
+statsmodels==0.15.0   # linear regression (section 5)
 jupyter==1.1.1      # to open and run the notebook
 streamlit==1.67.0   # bonus app
