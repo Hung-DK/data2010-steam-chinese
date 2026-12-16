@@ -1,10 +1,10 @@
-genre,number of training games,number of training games with Chinese,% more reviews with Chinese,could be as low as (%),could be as high as (%),more than 20% more reviews?
-Casual,7949,2392,136.4,115.1,159.8,yes
-Strategy,3807,1347,129.0,98.5,164.2,yes
-RPG,3131,1145,121.4,89.8,158.3,yes
-Simulation,3103,1089,117.6,85.0,155.9,yes
-Adventure,7723,2392,103.0,84.3,123.7,yes
-Massively Multiplayer,171,52,86.3,-19.7,332.2,not sure
-Sports,580,157,50.8,0.6,125.9,not sure
-Racing,772,237,44.7,-0.5,110.5,not sure
-Action,10495,2990,42.8,28.6,58.6,yes
+genre,number of training games,number of training games with Chinese,% more reviews per month with Chinese,could be as low as (%),could be as high as (%),more than 20% more reviews per month?
+Casual,7949,2392,151.0,128.3,176.0,yes
+Strategy,3807,1347,146.3,113.7,184.0,yes
+Simulation,3103,1089,129.0,94.7,169.3,yes
+RPG,3131,1145,127.6,95.2,165.5,yes
+Adventure,7723,2392,116.7,96.6,138.8,yes
+Massively Multiplayer,171,52,81.4,-22.7,325.4,not sure
+Sports,580,157,56.3,4.5,133.6,not sure
+Action,10495,2990,52.5,37.6,69.1,yes
+Racing,772,237,49.8,3.3,117.2,not sure

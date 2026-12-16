@@ -1,4 +1,4 @@
-other languages added,number of training games,number of training games that added Chinese,% more reviews after adding Chinese,could be as low as (%),could be as high as (%)
-0,17560,34,16.9,4.7,30.5
-1-4,337,94,10.5,-4.9,28.4
-5+,180,129,-13.6,-34.1,13.1
+other languages added,number of training games WITH Chinese,WITH Chinese: % more new reviews per month (lowest to highest),number of training games WITHOUT Chinese,WITHOUT Chinese: % more new reviews per month (lowest to highest)
+0,38,61% (23% to 110%),15581,0% (added no language)
+1-4,94,139% (88% to 206%),252,72% (50% to 97%)
+5+,123,129% (92% to 173%),52,129% (51% to 247%)

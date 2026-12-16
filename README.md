@@ -4,7 +4,7 @@ DATA2010 Data Science Programming, final project.
 
 - **Question:** should a Steam game support Simplified Chinese, for which genres, and when?
 - **Data:** two snapshots of the Steam catalogue (2024-01-11 and 2026-06-20).
-- **Approach:** reach = number of reviews. SQ1 compares games with and without Simplified Chinese; SQ2 compares games that added Simplified Chinese after launch with games that did not.
+- **Approach:** reach = number of reviews. Both questions are answered in reviews per month. SQ1 compares games with and without Simplified Chinese; SQ2 compares games that added Simplified Chinese after launch with games that did not.
 
 The notebook `scripts/steam_chinese_analysis.ipynb` has the same sections as this file.
 
@@ -153,14 +153,16 @@ Both snapshots are cleaned in the same way. Otherwise, a difference between 2024
 | `n_other_langs_bin` | range of other languages: 0, 1-4, 5+ |
 | `has_zh` | 1 = supports Simplified Chinese, 0 = no Chinese at all |
 | `total_reviews` | positive + negative reviews (= reach) |
+| `months_since_release` | months from the release to 2026-06-20 |
+| `reviews_per_month` | total_reviews / months_since_release |
 
 **First 3 rows**
 
-| app_id | name | genre_group | release_year | year_band | price | price_tier | n_other_langs | n_other_langs_bin | has_zh | total_reviews |
-|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 10 | Counter-Strike | Action | 2000 | <=2017 | 9.95 | $5-10 | 5 | 5+ | 1 | 250245 |
-| 20 | Team Fortress Classic | Action | 1999 | <=2017 | 4.96 | <$5 | 6 | 5+ | 1 | 8738 |
-| 30 | Day of Defeat | Action | 2003 | <=2017 | 4.96 | <$5 | 4 | 1-4 | 0 | 7102 |
+| app_id | name | genre_group | release_year | year_band | price | price_tier | n_other_langs | n_other_langs_bin | has_zh | total_reviews | months_since_release | reviews_per_month |
+|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | Counter-Strike | Action | 2000 | <=2017 | 9.95 | $5-10 | 5 | 5+ | 1 | 250245 | 307.6 | 813.540312 |
+| 20 | Team Fortress Classic | Action | 1999 | <=2017 | 4.96 | <$5 | 6 | 5+ | 1 | 8738 | 326.6 | 26.754440 |
+| 30 | Day of Defeat | Action | 2003 | <=2017 | 4.96 | <$5 | 4 | 1-4 | 0 | 7102 | 277.7 | 25.574361 |
 
 ### 3.2 Build the SQ2 panel
 
@@ -171,6 +173,7 @@ Most games keep collecting reviews over time with or without Chinese, so growth 
 3. We remove games that list 100 or more languages in 2026, for the same reason as in 3.1. We also remove games with 0 reviews in 2026: they had at least 10 in 2024, so they were most likely taken off Steam.
 4. We compare the language lists of the two years to see which languages each game added. Studios often add Chinese together with other languages, so we also count those. This lets SQ2 compare games that added a similar number of languages.
 5. We compute the growth of each game in percent, because 100 new reviews are a lot for a small game and almost nothing for a game with a million reviews.
+6. We also compute the new reviews per month between the two dates, because the reviews a game already had in 2024 cannot come from a language it added later.
 
 **Result:** `pcd_sq2_panel`, with 22,597 games, of which 321 added Simplified Chinese.
 
@@ -187,16 +190,17 @@ Most games keep collecting reviews over time with or without Chinese, so growth 
 | `reviews_before_add_chinese` | reviews on 2024-01-11, when no game in this table had Chinese |
 | `reviews_after_add_chinese` | reviews on 2026-06-20 (same date for games that did not add Chinese) |
 | `growth` | (reviews_after_add_chinese - reviews_before_add_chinese) / reviews_before_add_chinese |
+| `new_reviews_per_month` | (reviews_after_add_chinese - reviews_before_add_chinese) / 29.3 months |
 | `added_zh` | 1 = added Simplified Chinese between the two snapshots, 0 = did not |
 | `n_other_langs_added_bin` | number of other languages added between the two snapshots: 0, 1-4, 5+ |
 
 **First 3 rows**
 
-| app_id | name | genre_group | year_band | price_tier | n_other_langs_bin | reviews_before_add_chinese | reviews_after_add_chinese | growth | added_zh | n_other_langs_added_bin |
-|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 30 | Day of Defeat | Action | <=2017 | <$5 | 1-4 | 5745 | 7102 | 0.236205 | 0 | 0 |
-| 50 | Half-Life: Opposing Force | Action | <=2017 | <$5 | 1-4 | 15051 | 25561 | 0.698292 | 0 | 0 |
-| 130 | Half-Life: Blue Shift | Action | <=2017 | <$5 | 1-4 | 11221 | 18794 | 0.674895 | 0 | 0 |
+| app_id | name | genre_group | year_band | price_tier | n_other_langs_bin | reviews_before_add_chinese | reviews_after_add_chinese | growth | new_reviews_per_month | added_zh | n_other_langs_added_bin |
+|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 30 | Day of Defeat | Action | <=2017 | <$5 | 1-4 | 5745 | 7102 | 0.236205 | 46.356552 | 0 | 0 |
+| 50 | Half-Life: Opposing Force | Action | <=2017 | <$5 | 1-4 | 15051 | 25561 | 0.698292 | 359.032688 | 0 | 0 |
+| 130 | Half-Life: Blue Shift | Action | <=2017 | <$5 | 1-4 | 11221 | 18794 | 0.674895 | 258.701669 | 0 | 0 |
 
 ### 3.3 Save the tables
 
@@ -217,12 +221,16 @@ Before building a model, we looked at how the data is distributed and at the raw
 
 ## 5. Data modelling
 
-In section 4, games with Chinese had 251% more reviews, but they are also newer, more expensive and translated into more languages, so the comparison was not fair. Here we use **linear regression**, because it can compare games that are similar in those things and tell us how many % more reviews go with Chinese alone. For SQ1 and SQ2, the notebook follows the same four steps:
+In section 4, games with Chinese had 251% more reviews, but they are also newer, more expensive and translated into more languages, so the comparison was not fair. Here we use **linear regression**, because it can compare games that are similar in those things and tell us how many % more reviews go with Chinese alone.
+
+SQ1 looks at a game since its release, while SQ2 only looks at the 29 months between the two snapshots, so their numbers of reviews cannot be compared directly. We therefore measure both in **reviews per month**: SQ1 uses all reviews divided by the months since release, and SQ2 uses only the new reviews divided by the months between the two dates. In SQ2, we leave out 2,422 games without any new review, of which only 2 added Chinese.
+
+For SQ1 and SQ2, the notebook follows the same four steps:
 
 1. **Train/test split:** 80% of the games are used to train the model and 20% are kept aside to test it.
-2. **Train:** one model for all genres together, and one model for each genre.
+2. **Train:** one model for all genres, and one model for each genre. SQ2 also has one model for what a game added (only Chinese, Chinese with other languages, or other languages without Chinese), because studios often add Chinese together with other languages.
 3. **Evaluate:** the models predict the reviews of the test games, which they have never seen, and the predictions are compared with the real reviews. The total models passed for both questions. For SQ1, the models of Massively Multiplayer and Sports did not pass, because they predict new games much worse than the training games.
-4. **Conclusion:** the trained models tell how many % more reviews go with Chinese.
+4. **Conclusion:** the trained models tell how many % more reviews per month go with Chinese.
 
 | | What we compare | What we keep similar |
 |---|---|---|
@@ -230,35 +238,67 @@ In section 4, games with Chinese had 251% more reviews, but they are also newer,
 | SQ2 | games that added and did not add Chinese after 2024 | the same as SQ1, plus the reviews in 2024 and the number of other languages added |
 | SQ3 | the SQ1 and SQ2 results of each genre | no new model |
 
-For SQ1 and SQ2 we first compute one result for all games together (total), and then one result per genre.
+For SQ1 and SQ2 we first compute one result for all games (total), and then one result per genre. In SQ2, we also compare what a game added, to see whether the extra reviews go with Chinese or with the other languages. SQ3 then puts SQ1 and SQ2 next to each other.
 
-**When do we say "yes"?** A genre with few games can get a high number by luck. The model therefore also gives a lowest and a highest value that the result could reasonably have (the 95% interval), and we look at the lowest one:
+**Notice:** The conclusions below should not be applied to Racing, Sports and Massively Multiplayer games, because each of these genres has fewer than 1,000 games and at most 8 games that added Chinese, so a few popular games can change the result. For example, Racing games with Chinese get 50% more reviews per month than similar games without it, but only 25% more when the 10 most popular ones are left out.
 
-- **SQ1:** we say "yes" if the lowest value is above 20%. A translation costs money, so a very small gap would not be worth it.
-- **SQ2:** we say "yes" if the lowest value is above 0%, because SQ2 only asks whether adding Chinese later still helps.
+### SQ1: How much larger is the reach of games with Simplified Chinese, and in which genres?
 
-Otherwise the result is "not sure".
+**What we did.** We compared games with Chinese to similar games without it, first for all genres and then for each genre.
 
-**Total**
+The table below shows how many reviews per month a game with Chinese gets when a similar game without it gets 10.
 
-- **SQ1:** games with Chinese have 95% more reviews than similar games without it (lowest 86%, highest 105%). So a game with just one more language, Simplified Chinese, has almost double the reach of a similar game without it.
-- **SQ2:** games that added Chinese have 7% more reviews than similar games that did not (lowest -3%, highest 19%), so a studio that adds Chinese after launch cannot count on a larger reach. Only games that added Chinese and no other language show a clear gain (17%, lowest 5%), but there are few of them (34 training games).
+| Genre | Without Chinese | With Chinese | Difference |
+|---|---:|---:|---:|
+| **All genres** | 10 | **21** | +107% |
+| Casual | 10 | 25 | +151% |
+| Strategy | 10 | 25 | +146% |
+| Simulation | 10 | 23 | +129% |
+| RPG | 10 | 23 | +128% |
+| Adventure | 10 | 22 | +117% |
+| Action | 10 | 15 | +52% |
 
-**Per genre**
+**What it shows.** Games with Chinese get about twice as many reviews per month. The difference is largest in Casual and Strategy and smallest in Action. Racing, Sports and Massively Multiplayer are not in the table, because they have too few games for a clear result.
 
-| Genre | SQ1: more reviews (lowest to highest) | SQ2: more reviews (lowest to highest) | SQ3: advice |
-|---|---|---|---|
-| Casual | 136% (115% to 160%), yes | 12% (-12% to 44%), not sure | translate at launch |
-| Strategy | 129% (98% to 164%), yes | -2% (-25% to 27%), not sure | translate at launch |
-| RPG | 121% (90% to 158%), yes | 24% (-15% to 83%), not sure | translate at launch |
-| Simulation | 118% (85% to 156%), yes | -20% (-46% to 16%), not sure | translate at launch |
-| Adventure | 103% (84% to 124%), yes | 12% (-7% to 36%), not sure | translate at launch |
-| Action | 43% (29% to 59%), yes | 8% (-13% to 33%), not sure | translate at launch |
-| Massively Multiplayer | 86% (-20% to 332%), not sure | too few games | not a priority (not enough evidence) |
-| Sports | 51% (1% to 126%), not sure | too few games | not a priority (not enough evidence) |
-| Racing | 45% (0% to 110%), not sure | too few games | not a priority (not enough evidence) |
+### SQ2: Does adding Simplified Chinese after launch still increase reach, and in which genres?
 
-**Answer to the main question:** a studio that makes Casual, Strategy, RPG, Simulation, Adventure or Action games should support Simplified Chinese from launch, because games with Chinese have clearly more reviews in these genres and there is no proven benefit in waiting. For Racing, Sports and Massively Multiplayer games, the data cannot show if a translation is worth its cost.
+**What we did.** We took games that had no Chinese in January 2024 and compared those that added it by June 2026 with similar games that did not. We only counted the new reviews between these two dates. Games that added Chinese got **33% more** new reviews per month, about 13 instead of 10.
+
+Most of these games added other languages at the same time, so we also checked which combination goes with the most reviews. The table below shows the new reviews per month of each combination when a similar game that added no language gets 10.
+
+| Other languages added | With Chinese | Without Chinese |
+|---|---:|---:|
+| 0 | 16 | 10 |
+| 1-4 | **24** | 17 |
+| 5 or more | 23 | 23 |
+
+**What it shows.** Adding Chinese together with 1-4 other languages goes with more reviews than adding only Chinese (24 against 16) or the same number of languages without Chinese (24 against 17). Adding 5 or more languages brings no further gain. Therefore, a studio with a small translation budget can choose Chinese and a few other languages instead of translating into many.
+
+Each genre has too few games that added Chinese to say where it works best, so we only use the genre results together with SQ1 below.
+
+### SQ3: For each genre, should a studio translate at launch, later, or not as a priority?
+
+**What we did.** We put the results of SQ1 and SQ2 next to each other. If having Chinese is better than adding it later even in the worst case, the advice to translate at launch is strongest.
+
+The table below shows how many % more reviews per month games with Chinese get (SQ1), how many % more games get after adding it later (SQ2), and our advice.
+
+| Genre | SQ1: with Chinese | SQ2: added later | Advice |
+|---|---:|---:|---|
+| Casual | +151% | +22% | translate at launch (strongest case) |
+| Strategy | +146% | +12% | translate at launch (strongest case) |
+| Simulation | +129% | -26%* | translate at launch (strongest case) |
+| RPG | +128% | +73% | translate at launch, later may also help |
+| Adventure | +117% | +58% | translate at launch, later may also help |
+| Action | +52% | +29% | translate at launch, later may also help |
+| Racing, Sports, Massively Multiplayer | unclear | too few games | not enough data |
+
+\* A negative % means fewer new reviews than similar games. Here it comes from a few unusual games in a small comparison group, so it does not mean that players avoid games with Chinese.
+
+**What it shows.** In Casual, Strategy and Simulation, games with Chinese are clearly ahead of games that added it later. In RPG, Adventure and Action, adding it later may come close, but these SQ2 numbers are based on few games and only show a direction.
+
+### Answer to the main question
+
+A developer should include Simplified Chinese in the launch budget, especially for Casual, Strategy and Simulation games. A studio whose game is already out can still add it, best together with 1-4 other languages. Our results show that Chinese goes with more reviews, but they do not prove that it is the cause.
 
 ## 6. Model deployment
 
@@ -266,11 +306,21 @@ Otherwise the result is "not sure".
 
 ## Limitations
 
-- **Reach:** because Steam does not publish sales or the language of each player, we count all reviews, so we cannot tell how many of them come from Chinese players.
-- **Cause:** because the data has no marketing budget, studio size or game quality, we can show that Chinese goes with more reviews, but not that it causes them.
-- **Few games added Chinese:** because only 321 games added Chinese after 2024, and three genres have 8 or fewer of them, the SQ2 results per genre are less certain than the SQ1 results.
-- **Unknown date:** because we only have two snapshots, we do not know on which day a game added Chinese, so part of its growth may have happened before the translation.
-- **Chinese studios:** because we recognise Chinese studios by their language list and their name, a studio with an English name and an English release (e.g. Black Myth: Wukong) is still counted as a translated game.
+The section numbers are those of the notebook, where each limitation is written under the step it belongs to.
+
+| Section | Issue |
+|---|---|
+| 3.1.3 | Because Steam does not publish sales or the language of each player, reach is measured with all reviews, so it is unknown how many of them come from Chinese players. |
+| 3.1.4 | Because Chinese studios are found by their languages and developer names, a studio with an English name and an English release (e.g. Black Myth: Wukong) is still counted as a translated game. |
+| 3.2.1 | Because there are only two snapshots, the exact day a game added Chinese is unknown, so part of its growth may have happened before the translation. |
+| 4.2.1 | Because only 321 games added Chinese after January 2024, the SQ2 results are less certain than the SQ1 results, and SQ2 has no result for Racing, Sports and Massively Multiplayer. |
+| 5.1.4A | Because the data has no marketing budget, studio size or game quality, games with Chinese may also be better funded or better made, so the result shows that Chinese goes with more reviews and cannot show that it causes them. |
+| 5.1.4B | Because Massively Multiplayer, Sports and Racing have fewer than 1,000 games each, a few popular games can change their results, so SQ1 stays "not sure" for these three genres. |
+| 5.2.1 | Because games without any new review since January 2024 are left out, the SQ2 results only apply to games that people still review. |
+| 5.2.4B | Because studios that add several languages may also invest more in updates and promotion, these gains go with the languages but may partly come from that effort. There are also too few games to repeat this comparison per genre (3 to 32 training games with Chinese in each group). |
+| 5.2.4C | Because each genre has only 26 to 60 training games that added Chinese, the ranges are wide and the "yes" of Adventure changes with the games used, so SQ2 cannot tell which genre gains the most. |
+| 5.2 | Because a game usually gets many reviews around its release, SQ1 (since release) includes this period and SQ2 (January 2024 to June 2026) mostly does not, so the two results are still not fully comparable per month. Both show that reviews go with Chinese, without proving that Chinese is the cause. |
+| 5.3 | Because the 2026 data shows that a game has Chinese but not since when, some games in SQ1 may have added it after launch, so "translate at launch" is a conclusion drawn from comparing SQ1 with SQ2. The data also has no translation costs, so a studio still has to compare the advice with the price of its own translation. |
 
 ## Team and contributions
 
