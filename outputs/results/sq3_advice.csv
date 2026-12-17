@@ -1,11 +1,11 @@
-genre,"reviews per month WITH Chinese, if a similar game WITHOUT it gets 10",SQ1: % more reviews per month with Chinese,SQ1: lowest (%),SQ2: % more new reviews per month after adding Chinese,SQ2: highest (%),lowest SQ1 above highest SQ2?,advice
-All games,21,107.4,97.8,32.8,60.9,yes,translate at launch (strongest case)
-Casual,25,151.0,128.3,22.3,94.6,yes,translate at launch (strongest case)
-Strategy,25,146.3,113.7,12.3,80.3,yes,translate at launch (strongest case)
-Simulation,23,129.0,94.7,-26.1,27.3,yes,translate at launch (strongest case)
-RPG,23,127.6,95.2,72.8,219.6,ranges overlap,"translate at launch, later may also help"
-Adventure,22,116.7,96.6,57.9,137.8,ranges overlap,"translate at launch, later may also help"
-Massively Multiplayer,18,81.4,-22.7,,,too few games,not enough data
-Sports,16,56.3,4.5,,,too few games,not enough data
-Action,15,52.5,37.6,28.6,87.3,ranges overlap,"translate at launch, later may also help"
-Racing,15,49.8,3.3,,,too few games,not enough data
+genre,with Chinese,lowest,added later,highest,advice
+All genres,101,92,33,61,translate at launch
+Casual,151,128,21,93,translate at launch
+Strategy,136,105,11,79,translate at launch
+RPG,123,91,71,215,"translate at launch, later may also help"
+Simulation,117,84,-26,28,translate at launch
+Adventure,108,88,58,138,"translate at launch, later may also help"
+Massively Multiplayer,84,-21,-,-,not enough data
+Action,45,31,29,87,"translate at launch, later may also help"
+Racing,39,-6,-,-,not enough data
+Sports,26,-15,-,-,not enough data

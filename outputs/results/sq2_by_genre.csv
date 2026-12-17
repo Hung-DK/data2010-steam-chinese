@@ -1,7 +1,7 @@
 genre,number of training games,number of training games that added Chinese,% more new reviews per month after adding Chinese,could be as low as (%),could be as high as (%),more than 0% more new reviews per month?
-RPG,1171,26,72.8,-6.5,219.6,no clear difference
-Adventure,3379,60,57.9,4.9,137.8,yes
-Action,4627,60,28.6,-11.6,87.3,no clear difference
-Casual,3409,38,22.3,-23.2,94.6,no clear difference
-Strategy,1639,31,12.3,-30.0,80.3,no clear difference
-Simulation,1212,30,-26.1,-57.1,27.3,no clear difference
+RPG,1171,26,71.1,-7.1,215.0,no clear difference
+Adventure,3379,60,58.1,5.1,137.9,yes
+Action,4627,60,28.7,-11.6,87.4,no clear difference
+Casual,3409,38,21.0,-24.3,93.3,no clear difference
+Strategy,1639,31,11.4,-30.7,79.1,no clear difference
+Simulation,1212,30,-25.6,-56.8,28.4,no clear difference

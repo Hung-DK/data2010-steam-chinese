@@ -1,10 +1,10 @@
 genre,number of test games,R2 on the training games,R2 on the test games
-Action,2709,0.34,0.3
+Action,2709,0.34,0.31
 Adventure,1938,0.32,0.33
 Casual,1945,0.19,0.18
-Massively Multiplayer,39,0.42,0.1
+Massively Multiplayer,39,0.42,0.09
 RPG,740,0.39,0.39
-Racing,185,0.24,0.33
-Simulation,766,0.3,0.3
-Sports,131,0.3,0.16
-Strategy,980,0.32,0.35
+Racing,185,0.25,0.32
+Simulation,766,0.3,0.31
+Sports,131,0.32,0.13
+Strategy,980,0.33,0.36
