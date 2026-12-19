@@ -1,0 +1,61 @@
+{
+  "genre_group": [
+    "Action",
+    "Adventure",
+    "Casual",
+    "Massively Multiplayer",
+    "RPG",
+    "Racing",
+    "Simulation",
+    "Sports",
+    "Strategy"
+  ],
+  "year_band": [
+    "<=2017",
+    "2018-2019",
+    "2020-2021",
+    "2022+"
+  ],
+  "price_tier": [
+    "free",
+    "<$5",
+    "$5-10",
+    "$10-20",
+    ">$20"
+  ],
+  "n_other_langs_bin": [
+    "0",
+    "1-4",
+    "5-9",
+    "10+"
+  ],
+  "added_group": [
+    "0",
+    "1-4",
+    "5+"
+  ],
+  "edges": {
+    "price_tier": [
+      -0.001,
+      0,
+      4.999,
+      9.999,
+      19.999,
+      null
+    ],
+    "year_band": [
+      0,
+      2017,
+      2019,
+      2021,
+      2100
+    ],
+    "n_other_langs_bin": [
+      -1,
+      0,
+      4,
+      9,
+      10000
+    ]
+  }
+}
