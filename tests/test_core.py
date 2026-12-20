@@ -1,7 +1,12 @@
 """The app's numbers must match the notebook's result files (outputs/results/)."""
+from pathlib import Path
+
+import pandas as pd
 import pytest
 
 import core
+
+RESULTS = Path(__file__).resolve().parent.parent / "outputs" / "results"
 
 
 # GAME PROFILE: a studio's raw answers go into the same ranges the models were trained on.
@@ -30,3 +35,23 @@ def test_number_of_other_languages_goes_into_its_range(models, n, expected):
 def test_an_answer_outside_the_data_is_refused(models, genre, year, price, n):
     with pytest.raises(ValueError):
         core.to_profile(models, genre, year, price, n)
+
+
+# ESTIMATE FOR A NEW GAME: typical reviews per month with and without Chinese, from the genre's SQ1 model.
+
+SQ1 = pd.read_csv(RESULTS / "sq1_by_genre.csv", index_col="genre")
+
+
+@pytest.mark.parametrize("genre", SQ1.index)
+def test_new_game_gain_matches_the_report_for_every_genre(models, genre):
+    estimate = core.estimate_new_game(models, core.to_profile(models, genre, None, 14.99, 2))
+    report = SQ1.loc[genre]
+    assert round(estimate.gain_pct, 1) == report["% more reviews per month with Chinese"]
+    assert round(estimate.low_pct, 1) == report["could be as low as (%)"]
+    assert round(estimate.high_pct, 1) == report["could be as high as (%)"]
+
+
+def test_new_rpg_at_15_dollars_with_2_languages_gets_about_3_reviews_a_month_without_chinese_and_7_with(models):
+    estimate = core.estimate_new_game(models, core.to_profile(models, "RPG", None, 14.99, 2))
+    assert round(estimate.without_zh, 1) == 3.1
+    assert round(estimate.with_zh, 1) == 6.9

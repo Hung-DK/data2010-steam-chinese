@@ -4,8 +4,11 @@ The notebook fits and saves the models (outputs/models/); this file only loads t
 numbers as the report.
 """
 import json
+import re
+from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from statsmodels.iolib.smpickle import load_pickle
 
@@ -39,3 +42,28 @@ def to_profile(models, genre, release_year, price, n_other_langs):
     return pd.DataFrame({"genre_group": [genre], "year_band": [year_band],
                          "price_tier": [_cut(levels, "price_tier", price)],
                          "n_other_langs_bin": [_cut(levels, "n_other_langs_bin", n_other_langs)]})
+
+
+def _file_name(name):
+    """Turn a model name into its file name, as the notebook saves it: "sq1_Massively Multiplayer" -> "sq1_massively_multiplayer"."""
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+@dataclass(frozen=True)
+class NewGameEstimate:
+    """Typical reviews per month for a game profile without and with Simplified Chinese, and the gain in %."""
+    without_zh: float
+    with_zh: float
+    gain_pct: float
+    low_pct: float
+    high_pct: float
+
+
+def estimate_new_game(models, profile):
+    """Return the estimate of a game profile from its genre's SQ1 model (notebook 5.1)."""
+    model = models[_file_name("sq1_" + profile["genre_group"].iloc[0])]
+    # The model works with the log of the reviews, so exp() turns its numbers back into reviews and %.
+    without_zh, with_zh = np.exp(model.predict(pd.concat([profile.assign(has_zh=0), profile.assign(has_zh=1)])))
+    low, high = (np.exp(model.conf_int().loc["has_zh"]) - 1) * 100
+    gain = (np.exp(model.params["has_zh"]) - 1) * 100
+    return NewGameEstimate(float(without_zh), float(with_zh), float(gain), float(low), float(high))
