@@ -67,3 +67,30 @@ def estimate_new_game(models, profile):
     low, high = (np.exp(model.conf_int().loc["has_zh"]) - 1) * 100
     gain = (np.exp(model.params["has_zh"]) - 1) * 100
     return NewGameEstimate(float(without_zh), float(with_zh), float(gain), float(low), float(high))
+
+
+# The language choices of a released game, as the five 1/0 columns of the SQ2 choice model (notebook 5.2.2B).
+# "nothing" = adds no language: all five columns are 0.
+LANGUAGE_CHOICES = {
+    "nothing": None,
+    "Chinese only": "only_chinese",
+    "Chinese + 1-4 other languages": "chinese_and_1_4",
+    "Chinese + 5+ other languages": "chinese_and_5_plus",
+    "1-4 other languages, no Chinese": "no_chinese_1_4",
+    "5+ other languages, no Chinese": "no_chinese_5_plus",
+}
+MIN_REVIEWS = 10  # the models were trained on games with at least 10 reviews
+
+
+def estimate_released_game(models, profile, current_reviews):
+    """Return the typical new reviews per month of a released game for each language choice (notebook 5.2)."""
+    if current_reviews < MIN_REVIEWS:
+        raise ValueError(f"The game needs at least {MIN_REVIEWS} reviews, like the games the models learned from")
+    columns = [column for column in LANGUAGE_CHOICES.values() if column]
+    rows = pd.concat([profile] * len(LANGUAGE_CHOICES), ignore_index=True)
+    rows["log_reviews_before_add_chinese"] = np.log(current_reviews)
+    for i, column in enumerate(LANGUAGE_CHOICES.values()):
+        for each in columns:
+            rows.loc[i, each] = int(each == column)
+    new_reviews = np.exp(models["sq2_choice"].predict(rows))
+    return pd.Series(new_reviews.values, index=list(LANGUAGE_CHOICES), name="new reviews per month")

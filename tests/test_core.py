@@ -55,3 +55,29 @@ def test_new_rpg_at_15_dollars_with_2_languages_gets_about_3_reviews_a_month_wit
     estimate = core.estimate_new_game(models, core.to_profile(models, "RPG", None, 14.99, 2))
     assert round(estimate.without_zh, 1) == 3.1
     assert round(estimate.with_zh, 1) == 6.9
+
+
+# ESTIMATE FOR A RELEASED GAME: new reviews per month for each language choice, from the SQ2 choice model.
+
+def test_released_game_language_choices_match_the_report_when_adding_nothing_is_set_to_10(models):
+    profile = core.to_profile(models, "Casual", 2020, 7.99, 0)
+    estimate = core.estimate_released_game(models, profile, current_reviews=800)
+    per_10 = (10 * estimate / estimate["nothing"]).round().astype(int)
+    # Expected values: outputs/results/sq2_by_languages_added.csv (with / without Chinese, by other languages added).
+    assert per_10.to_dict() == {"nothing": 10, "Chinese only": 16, "Chinese + 1-4 other languages": 24,
+                                "Chinese + 5+ other languages": 23, "1-4 other languages, no Chinese": 17,
+                                "5+ other languages, no Chinese": 23}
+
+
+def test_released_game_with_more_reviews_now_gets_more_new_reviews(models):
+    profile = core.to_profile(models, "Casual", 2020, 7.99, 0)
+    small = core.estimate_released_game(models, profile, current_reviews=100)
+    big = core.estimate_released_game(models, profile, current_reviews=10_000)
+    assert (big > small).all()
+
+
+@pytest.mark.parametrize("reviews", [0, 9, -5])
+def test_released_game_with_fewer_than_10_reviews_is_refused(models, reviews):
+    profile = core.to_profile(models, "Casual", 2020, 7.99, 0)
+    with pytest.raises(ValueError):
+        core.estimate_released_game(models, profile, current_reviews=reviews)
