@@ -32,7 +32,7 @@ The notebook `scripts/steam_chinese_analysis.ipynb` has the same sections as thi
 scripts/steam_chinese_analysis.ipynb   all the code
 requirements.txt                       exact package versions
 data/README.md                         description of the dataset
-data/raw/                              the two input files (Git LFS), never changed
+data/raw/                              the two input files (not in git, see step 5), never changed
 outputs/tables/                        stage 3: output tables as csv (read back by stages 4-5)
 outputs/eda/                           stage 4: EDA figures
 outputs/results/                       stage 5: result tables and figures
@@ -42,25 +42,25 @@ report/                                report, reflections, slides
 - `data/` = input only; `outputs/` = everything the notebook writes → Run All writes it again.
 
 **Needed (install once)**
-- [Git](https://git-scm.com) with [Git LFS](https://git-lfs.com) (the Windows installer of Git already includes Git LFS)
+- [Git](https://git-scm.com)
 - Python 3.12 or 3.13
 - [VS Code](https://code.visualstudio.com) with the Python and Jupyter extensions
 
 **Steps**
 1. Open a terminal (VS Code: *Terminal → New Terminal*).
-2. Turn on Git LFS, once per computer: `git lfs install`
-3. Download the project: `git clone https://github.com/theonlypgk/DS-Programming-Final-Project-Chinese-Steam.git`
-4. Go into the project folder: `cd DS-Programming-Final-Project-Chinese-Steam`
-5. Install the packages: `pip install -r requirements.txt`
+2. Download the project: `git clone https://github.com/theonlypgk/DS-Programming-Final-Project-Chinese-Steam.git`
+3. Go into the project folder: `cd DS-Programming-Final-Project-Chinese-Steam`
+4. Install the packages: `pip install -r requirements.txt`
+5. Download the two raw files (~650 MB, checked against a checksum): `python scripts/download_data.py`
 6. In VS Code: *File → Open Folder* → choose `DS-Programming-Final-Project-Chinese-Steam`, then open `scripts/steam_chinese_analysis.ipynb`.
-7. *Select Kernel* (top right) → choose the Python used in step 5.
+7. *Select Kernel* (top right) → choose the Python used in step 4.
 8. Click *Run All*.
 
 Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to notebook --execute --inplace scripts/steam_chinese_analysis.ipynb`
 
 **If something goes wrong**
-- `data/raw/games_2026.csv` is only a few lines (not ~400 MB) → run `git lfs pull` in the project folder.
-- `ModuleNotFoundError` → the kernel is not the Python of step 5 → choose it again (step 7).
+- `FileNotFoundError` for `data/raw/games_2026.csv` → the raw files are missing → run step 5.
+- `ModuleNotFoundError` → the kernel is not the Python of step 4 → choose it again (step 7).
 - Project already cloned before → get the latest version with `git pull`.
 
 **Notebook guide**
