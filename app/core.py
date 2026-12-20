@@ -13,6 +13,8 @@ import pandas as pd
 from statsmodels.iolib.smpickle import load_pickle
 
 ROOT = Path(__file__).resolve().parent.parent
+# The project's repo, linked from the app. Switch to the new repo in this one place when the project moves (Day 6).
+REPO_URL = "https://github.com/theonlypgk/data2010-steam-chinese"
 
 
 def load_models(root=ROOT):
@@ -94,3 +96,29 @@ def estimate_released_game(models, profile, current_reviews):
             rows.loc[i, each] = int(each == column)
     new_reviews = np.exp(models["sq2_choice"].predict(rows))
     return pd.Series(new_reviews.values, index=list(LANGUAGE_CHOICES), name="new reviews per month")
+
+
+def load_tables(root=ROOT):
+    """Return the tables the app reads: the cleaned games and the SQ3 advice per genre."""
+    root = Path(root)
+    return {"games": pd.read_csv(root / "outputs" / "tables" / "pcd_games_clean.csv"),
+            "advice": pd.read_csv(root / "outputs" / "results" / "sq3_advice.csv", index_col="genre")}
+
+
+def advice(tables, genre):
+    """Return the advice for a genre, as decided in the notebook (5.3), not computed again here."""
+    if genre not in tables["advice"].index or genre == "All genres":
+        raise ValueError(f"Unknown genre: {genre}")
+    return tables["advice"].loc[genre, "advice"]
+
+
+PROFILE_COLUMNS = ["genre_group", "year_band", "price_tier", "n_other_langs_bin"]
+
+
+def similar_games(tables, profile, k=10):
+    """Return the k most reviewed games with the same game profile: (with Chinese, without Chinese)."""
+    games = tables["games"]
+    same = (games[PROFILE_COLUMNS] == profile[PROFILE_COLUMNS].iloc[0]).all(axis=1)
+    similar = games[same].sort_values("reviews_per_month", ascending=False)
+    similar = similar.assign(steam_url="https://store.steampowered.com/app/" + similar["app_id"].astype(str))
+    return similar[similar["has_zh"] == 1].head(k), similar[similar["has_zh"] == 0].head(k)

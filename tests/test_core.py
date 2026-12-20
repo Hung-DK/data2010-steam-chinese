@@ -81,3 +81,39 @@ def test_released_game_with_fewer_than_10_reviews_is_refused(models, reviews):
     profile = core.to_profile(models, "Casual", 2020, 7.99, 0)
     with pytest.raises(ValueError):
         core.estimate_released_game(models, profile, current_reviews=reviews)
+
+
+# ADVICE: the SQ3 answer for a genre (notebook 5.3).
+
+@pytest.mark.parametrize("genre, expected", [("Casual", "translate at launch"),
+                                             ("RPG", "translate at launch, later may also help"),
+                                             ("Action", "translate at launch, later may also help"),
+                                             ("Sports", "not enough data"),
+                                             ("Massively Multiplayer", "not enough data")])
+def test_advice_for_a_genre_is_the_one_in_the_report(tables, genre, expected):
+    assert core.advice(tables, genre) == expected
+
+
+def test_advice_for_an_unknown_genre_is_refused(tables):
+    with pytest.raises(ValueError):
+        core.advice(tables, "Puzzle")
+
+
+# SIMILAR GAMES: real games with the same game profile, with and without Chinese.
+
+def test_similar_games_have_the_same_profile_and_are_split_by_chinese(models, tables):
+    profile = core.to_profile(models, "RPG", 2020, 14.99, 2)
+    with_zh, without_zh = core.similar_games(tables, profile, k=10)
+    for games, has_zh in ((with_zh, 1), (without_zh, 0)):
+        assert 0 < len(games) <= 10
+        assert (games["has_zh"] == has_zh).all()
+        for column in ("genre_group", "year_band", "price_tier", "n_other_langs_bin"):
+            assert (games[column] == profile[column].iloc[0]).all()
+
+
+def test_similar_games_come_most_reviewed_first_with_a_steam_link(models, tables):
+    profile = core.to_profile(models, "RPG", 2020, 14.99, 2)
+    with_zh, _ = core.similar_games(tables, profile)
+    assert with_zh["reviews_per_month"].is_monotonic_decreasing
+    first = with_zh.iloc[0]
+    assert first["steam_url"] == f"https://store.steampowered.com/app/{first['app_id']}"

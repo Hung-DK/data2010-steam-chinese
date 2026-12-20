@@ -13,3 +13,8 @@ import core  # noqa: E402  (needs the path above)
 @pytest.fixture(scope="session")
 def models():
     return core.load_models(ROOT)
+
+
+@pytest.fixture(scope="session")
+def tables():
+    return core.load_tables(ROOT)
