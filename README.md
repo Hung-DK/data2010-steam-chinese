@@ -322,48 +322,35 @@ The working pilot is the notebook `scripts/steam_chinese_analysis.ipynb`: *Run A
 
 | Studio | Advice | Reason |
 |---|---|---|
-| New Casual, Strategy or Simulation game | Translate into Chinese before the launch. | Even the lowest gain of having Chinese is above the highest gain of adding it later (5.3). |
-| New RPG, Adventure or Action game | Plan Chinese for the launch, and keep a later translation as a second option. | Adding it later may also help, but too few games did this to confirm it (5.3). |
-| Released game without Chinese | Add Chinese together with 1-4 other languages. | Such games get about 24 new reviews per month vs 10 for a similar game that added none, although the gain is not guaranteed (5.2.4B). |
-| Racing, Sports or Massively Multiplayer game | Do not decide from these results. | There are too few games of these genres for a clear answer (5.1.4B). |
+| New Casual, Strategy or Simulation game | Translate into Chinese before the launch. | Having Chinese from the launch is clearly ahead of adding it later (5.3). |
+| New RPG, Adventure or Action game | Plan Chinese for the launch, with a later translation as a second option. | Adding it later may also help, but too few games did this to confirm it (5.3). |
+| Released game without Chinese | Add Chinese together with 1-4 other languages. | This looks like the most efficient choice, although the gain is not guaranteed (5.2.4). |
+| Racing, Sports or Massively Multiplayer game | Do not decide from these results. | These genres have too few games for a clear answer (5.1.4). |
 
-### 6.2 Example for one game
+### 6.2 Extensions of the project
 
-Step 6.2 of the notebook asks for the genre of a game and whether it is already on Steam, and then shows the advice. An answer that is not valid is asked again. When the notebook is run with one command, nobody can type an answer, so an example is shown: an RPG that is not released yet gets about 22 reviews per month with Chinese vs 10 for a similar game without it (as low as 19), and the advice is "translate at launch, later may also help".
-
-The genre should be the one players give the game, because the genres in the data come from player votes. For a released game, it is the first of the nine genres in the tags on its Steam page. For a new game, it is the genre of the most similar games on Steam.
-
-### 6.3 Extensions of the project
-
-| Extension | Limitation it helps with |
+| Extension | Benefit |
 |---|---|
-| Save a new snapshot every month. | Two snapshots do not show when a game added Chinese (3.2.1, 5.3). Monthly snapshots would show the month, so the reviews before and after it can be compared, including whether the game was already growing (5.2.4A). |
-| Add the dates of big updates and sales. | A game may get more reviews from an update or a sale at the same time as the translation (5.2.4A). With the dates, games that added Chinese can be compared with games that had a similar update or sale. |
-| Add the cost of a translation, for example from the number of words in the game. | The advice shows the gain but not the cost (5.3). With both, a studio can see whether the extra reach is worth the price. |
-| Run SQ2 again when more games have added Chinese. | Only 321 games added Chinese, so the results per genre are uncertain (4.2.1, 5.2.4B). More games would give a clearer answer for each genre, and perhaps a first one for Racing, Sports and Massively Multiplayer. |
-
-These steps would make the results more certain, but could not fully prove that Chinese is the cause, because studios choose themselves which games to translate.
+| Save a new snapshot every month. | The month a game added Chinese becomes known, so its reviews before and after can be compared. |
+| Add the dates of big updates and sales. | Games that added Chinese can be compared with games that had a similar update or sale. |
+| Add the cost of a translation, e.g. from the number of words in the game. | A studio can see whether the extra reach is worth the price. |
+| Run SQ2 again when more games have added Chinese. | The results per genre become more certain. |
 
 ---
 
 ## Limitations
 
-The section numbers are those of the notebook, where each limitation is written under the step it belongs to.
+Section numbers follow the notebook.
 
 | Section | Issue |
 |---|---|
-| 3.1.3 | Because Steam does not publish sales or the language of each player, reach is measured with all reviews, so it is unknown how many of them come from Chinese players. The share of players who write a review can also differ between games. |
-| 3.1.4 | Because Chinese studios are found by their languages and developer names, a studio with an English name and an English release (e.g. Black Myth: Wukong) is still counted as a translated game. |
-| 3.2.1 | Because there are only two snapshots, the exact day a game added Chinese is unknown, so part of its growth may have happened before the translation. |
-| 4.2.1 | Because only 321 games added Chinese after January 2024, the SQ2 results are less certain than the SQ1 results, and SQ2 has no result for Racing, Sports and Massively Multiplayer. |
-| 5.1.4A | Because the data has no marketing budget, studio size or game quality, games with Chinese may also be better funded or better made, so the result shows that Chinese goes with more reviews and cannot show that it causes them. |
-| 5.1.4B | Because Massively Multiplayer, Sports and Racing have fewer than 1,000 games each, a few popular games can change their results, so SQ1 stays "not sure" for these three genres. |
-| 5.1.4B | Because games are compared within ranges of price, year and number of languages, two games in the same range can still be different. With smaller language ranges the extra reviews fall a little (from 101% to 89%), so the SQ1 numbers are better read as "about twice as many" than as exact values. |
-| 5.2.4A | Because the data does not show what else a studio did, a game that added Chinese may also have had a big update, a sale or more promotion at the same time. Its reviews may also have been growing already before the translation, which two snapshots cannot show. The 33% therefore goes with adding Chinese, but part of it may come from these other reasons. |
-| 5.2.4B | Because there are too few games that added Chinese in each genre, this comparison is only made for all genres together. |
-| 5.3 | Because a game usually gets many reviews around its release, SQ1 (since release) includes this period and SQ2 (January 2024 to June 2026) mostly does not, so the two results are still not fully comparable per month. Both show that reviews go with Chinese, without proving that Chinese is the cause. |
-| 5.3 | Because the 2026 data shows that a game has Chinese but not since when, some games in SQ1 may have added it after launch, so "translate at launch" is a conclusion drawn from comparing SQ1 with SQ2. The data also has no translation costs, so a studio still has to compare the advice with the price of its own translation. |
-| 6.2 | Because a new game has no player votes yet, its genre is a guess, so the advice can change if players later see the game as another genre. |
+| 3.1.3 | Steam does not publish sales or the language of each player, so it is unknown how many of the reviews come from Chinese players. |
+| 3.1.4 | Chinese studios are found by their languages and developer names, so one with an English name and an English release (e.g. Black Myth: Wukong) is still counted as a translated game. |
+| 3.2.1 | With only two snapshots, the exact day a game added Chinese is unknown, so part of its growth may have come before the translation. |
+| 4.2.1 | Few games added Chinese after January 2024, so the SQ2 results are less certain than those of SQ1. |
+| 5.1.4 | Games with Chinese may also be better funded or better made, because the data has no marketing budget, studio size or game quality. The result therefore cannot show that Chinese causes the extra reviews. |
+| 5.2.4 | Part of the gain after adding Chinese may come from a big update, a sale or promotion at the same time, because the data does not show what else a studio did. |
+| 5.3 | The data has no translation costs, so a studio still has to compare the advice with the price of its own translation. |
 
 ## Team and contributions
 
