@@ -34,7 +34,7 @@ requirements.txt                       exact package versions
 data/README.md                         description of the dataset
 data/raw/                              the two input files (Git LFS), never changed
 outputs/tables/                        stage 3: output tables as csv (read back by stages 4-5)
-outputs/eda/                           stage 4: EDA figures
+outputs/eda/                           stage 4: EDA tables and figures
 outputs/results/                       stage 5: result tables and figures
 report/                                report, reflections, slides
 ```
@@ -50,9 +50,9 @@ report/                                report, reflections, slides
 1. Open a terminal (VS Code: *Terminal → New Terminal*).
 2. Turn on Git LFS, once per computer: `git lfs install`
 3. Download the project: `git clone https://github.com/theonlypgk/DS-Programming-Final-Project-Chinese-Steam.git`
-4. Go into the project folder: `cd DS-Programming-Final-Project-Chinese-Steam`
+4. Go into the project folder: `cd data2010-steam-chinese`
 5. Install the packages: `pip install -r requirements.txt`
-6. In VS Code: *File → Open Folder* → choose `DS-Programming-Final-Project-Chinese-Steam`, then open `scripts/steam_chinese_analysis.ipynb`.
+6. In VS Code: *File → Open Folder* → choose `data2010-steam-chinese`, then open `scripts/steam_chinese_analysis.ipynb`.
 7. *Select Kernel* (top right) → choose the Python used in step 5.
 8. Click *Run All*.
 
@@ -64,7 +64,7 @@ Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to
 - Project already cloned before → get the latest version with `git pull`.
 
 **Notebook guide**
-- The steps have the same numbers as in this file (for example 4.1.2 or 5.1).
+- The steps have the same numbers as in this file (for example 3.1.4 or 4.1.2).
 - The comments above each block of code say what it does and why.
 
 ---
