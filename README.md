@@ -73,7 +73,7 @@ Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to
 
 ## 1. Business understanding
 
-Chinese-speaking players are one of the largest groups on Steam, but a translation costs a studio money and time. This project helps a studio decide whether that cost is worth it.
+Mandarin Chinese has more native speakers than any other language, about 990 million ([Ethnologue, 2025](https://de.statista.com/statistik/daten/studie/674488/umfrage/sprachen-weltweit-mit-den-meisten-muttersprachlern)). Simplified Chinese is also the second most used language on Steam: in the survey of November 2026, 21.90% of the surveyed users had Steam in Simplified Chinese vs 39.50% in English ([Valve, 2026](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam)). However, for non-Chinese studios, reaching these players means translating the game, which costs money and time. This project helps a studio decide whether that cost is worth it.
 
 **Main question:** should a Steam game support Simplified Chinese, for which genres, and when?
 
