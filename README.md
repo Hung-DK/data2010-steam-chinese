@@ -103,11 +103,11 @@ Both files are saved in `data/raw/`, because the online dataset keeps being upda
 
 ## 3. Data processing
 
-### 3.1 Data wrangling and cleaning
+### 3.1 Process the two snapshots
 
-Both snapshots are cleaned in the same way, so that a difference between 2024 and 2026 comes from the games and not from the cleaning.
+Both snapshots are processed in the same way, so that a difference between 2024 and 2026 comes from the games and not from the processing.
 
-#### Data wrangling
+#### a) Data wrangling
 
 The raw values are fixed first, because the next steps need correct names, prices, languages and tags.
 
@@ -127,7 +127,7 @@ The raw values are fixed first, because the next steps need correct names, price
 - **Genre:** the tag with the most player votes that is also a genre label of Steam. Only labels on at least 2% of the games are kept. Indie, Early Access and Free to Play are left out, because they do not describe a type of gameplay.
 - **Price, release year and number of other languages:** each is cut into a few ranges, so that similar games can be compared.
 
-#### Data cleaning
+#### b) Data cleaning
 
 Games that cannot be compared fairly are removed in seven steps.
 
