@@ -372,22 +372,26 @@ Section numbers follow the notebook.
 
 | Member | Role | Main contributions |
 |---|---|---|
-| Khanh Phung | Leader | |
-| Hưng | Tech lead | |
-| Phú | Data & EDA | |
-| Chí Minh | SQ1 & testing | |
-| Khúc | Bonus app & slides | |
+| Khanh Phung | | |
+| Hưng | | |
+| Phú | | |
+| Chí Minh | | |
+| Khúc | | |
 
 ## Use of AI tools
 
 ## References
 
+Ethnologue. (2025). *Number of native speakers of the most spoken languages worldwide in 2025* [Data set]. Statista. https://de.statista.com/statistik/daten/studie/674488/umfrage/sprachen-weltweit-mit-den-meisten-muttersprachlern
+
 Felderer, B., Sand, M., & Bruch, C. (2022). *Sample size calculation for complex sampling designs* (GESIS Survey Guidelines, Version 1.0). GESIS – Leibniz Institute for the Social Sciences. https://doi.org/10.15465/gesis-sg_en_042
 
-FronkonGames. (2024). *Steam games dataset* (Version aefdeb1) [Data set]. Hugging Face. https://huggingface.co/datasets/FronkonGames/steam-games-dataset
+FronkonGames. (2024). *Steam games dataset* (Version aefdeb1) [Data set]. Hugging Face. https://huggingface.co/datasets/FronkonGames/steam-games-dataset/tree/aefdeb1ff1a739b92ac5338682cc2610a0328505
 
-FronkonGames. (2026). *Steam games dataset* (Version 52ba62a) [Data set]. Hugging Face. https://huggingface.co/datasets/FronkonGames/steam-games-dataset
+FronkonGames. (2026). *Steam games dataset* (Version 52ba62a) [Data set]. Hugging Face. https://huggingface.co/datasets/FronkonGames/steam-games-dataset/tree/52ba62abfa707a2fa31f4d147c2777a9d9fbd2da
 
 Kontus, K. (2021, August 2). *How to estimate Steam video game sales in 2021?* Game Developer. https://gamedeveloper.com/business/how-to-estimate-steam-video-game-sales-in-2021-
+
+Valve. (2026). *Steam Hardware & Software Survey: November 2026*. Retrieved December 20, 2026, from https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam
 
 Wilson VanVoorhis, C. R., & Morgan, B. L. (2007). Understanding power and rules of thumb for determining sample sizes. *Tutorials in Quantitative Methods for Psychology*, *3*(2), 43–50. https://doi.org/10.20982/tqmp.03.2.p043
