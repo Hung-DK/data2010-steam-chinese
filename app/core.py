@@ -98,11 +98,18 @@ def estimate_released_game(models, profile, current_reviews):
     return pd.Series(new_reviews.values, index=list(LANGUAGE_CHOICES), name="new reviews per month")
 
 
+def best_language_choice(estimate):
+    """Return the language choice with the most new reviews among those that include Chinese."""
+    return estimate[[choice for choice in estimate.index if choice.startswith("Chinese")]].idxmax()
+
+
 def load_tables(root=ROOT):
-    """Return the tables the app reads: the cleaned games and the SQ3 advice per genre."""
+    """Return the tables the app reads: the cleaned games, the SQ3 advice and the SQ2 result per language choice."""
     root = Path(root)
     return {"games": pd.read_csv(root / "outputs" / "tables" / "pcd_games_clean.csv"),
-            "advice": pd.read_csv(root / "outputs" / "results" / "sq3_advice.csv", index_col="genre")}
+            "advice": pd.read_csv(root / "outputs" / "results" / "sq3_advice.csv", index_col="genre"),
+            "language_choices": pd.read_csv(root / "outputs" / "results" / "sq2_by_languages_added.csv",
+                                            index_col="other languages added")}
 
 
 def advice(tables, genre):

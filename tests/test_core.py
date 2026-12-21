@@ -83,6 +83,24 @@ def test_released_game_with_fewer_than_10_reviews_is_refused(models, reviews):
         core.estimate_released_game(models, profile, current_reviews=reviews)
 
 
+def test_best_language_choice_is_chinese_with_1_to_4_other_languages_as_in_the_report(models):
+    profile = core.to_profile(models, "Casual", 2020, 7.99, 0)
+    estimate = core.estimate_released_game(models, profile, current_reviews=800)
+    assert core.best_language_choice(estimate) == "Chinese + 1-4 other languages"
+
+
+def test_best_language_choice_always_includes_chinese():
+    estimate = pd.Series({"nothing": 5, "Chinese only": 8, "Chinese + 1-4 other languages": 7,
+                          "Chinese + 5+ other languages": 6, "1-4 other languages, no Chinese": 9,
+                          "5+ other languages, no Chinese": 10})
+    assert core.best_language_choice(estimate) == "Chinese only"
+
+
+def test_ranges_of_the_language_choices_are_the_ones_in_the_report(tables):
+    assert tables["language_choices"]["with Chinese compared to without (lowest to highest)"].to_dict() == {
+        "0": "+61% (23% to 110%)", "1-4": "+39% (5% to 84%)", "5+": "+0% (-36% to 57%)"}
+
+
 # ADVICE: the SQ3 answer for a genre (notebook 5.3).
 
 @pytest.mark.parametrize("genre, expected", [("Casual", "translate at launch"),
