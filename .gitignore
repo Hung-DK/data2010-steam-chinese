@@ -20,5 +20,5 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Raw data: downloaded by scripts/download_data.py, not stored in git
+# Raw data: downloaded by the notebook, not stored in git
 data/raw/*.csv

@@ -32,7 +32,7 @@ The notebook `scripts/steam_chinese_analysis.ipynb` has the same sections as thi
 scripts/steam_chinese_analysis.ipynb   all the code
 requirements.txt                       exact package versions
 data/README.md                         description of the dataset
-data/raw/                              the two input files (not in git, see step 5), never changed
+data/raw/                              the two input files (not in git, downloaded by the notebook), never changed
 outputs/tables/                        stage 3: output tables as csv (read back by stages 4-5)
 outputs/eda/                           stage 4: EDA figures
 outputs/results/                       stage 5: result tables and figures
@@ -51,16 +51,15 @@ report/                                report, reflections, slides
 2. Download the project: `git clone https://github.com/theonlypgk/DS-Programming-Final-Project-Chinese-Steam.git`
 3. Go into the project folder: `cd DS-Programming-Final-Project-Chinese-Steam`
 4. Install the packages: `pip install -r requirements.txt`
-5. Download the two raw files (~650 MB, checked against a checksum): `python scripts/download_data.py`
-6. In VS Code: *File → Open Folder* → choose `DS-Programming-Final-Project-Chinese-Steam`, then open `scripts/steam_chinese_analysis.ipynb`.
-7. *Select Kernel* (top right) → choose the Python used in step 4.
-8. Click *Run All*.
+5. In VS Code: *File → Open Folder* → choose `DS-Programming-Final-Project-Chinese-Steam`, then open `scripts/steam_chinese_analysis.ipynb`.
+6. *Select Kernel* (top right) → choose the Python used in step 4.
+7. Click *Run All*. The first run downloads the two raw files (~650 MB, checked against a checksum) into `data/raw/`.
 
-Or, after step 5, run the whole notebook in one command: `jupyter nbconvert --to notebook --execute --inplace scripts/steam_chinese_analysis.ipynb`
+Or, after step 4, run the whole notebook in one command: `jupyter nbconvert --to notebook --execute --inplace scripts/steam_chinese_analysis.ipynb`
 
 **If something goes wrong**
-- `FileNotFoundError` for `data/raw/games_2026.csv` → the raw files are missing → run step 5.
-- `ModuleNotFoundError` → the kernel is not the Python of step 4 → choose it again (step 7).
+- The download of the raw files fails → check the internet connection and run the download cell again.
+- `ModuleNotFoundError` → the kernel is not the Python of step 4 → choose it again (step 6).
 - Project already cloned before → get the latest version with `git pull`.
 
 **Notebook guide**

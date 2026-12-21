@@ -12,7 +12,7 @@
 | `raw/games_2026.csv` | 2026 snapshot, taken on 2026-06-20 (after adding Chinese) | `52ba62abfa707a2fa31f4d147c2777a9d9fbd2da` | 125,855 | 40 | 401 MB |
 | `raw/games_2024.csv` | 2024 snapshot, taken on 2024-01-11 (before adding Chinese) | `aefdeb1ff1a739b92ac5338682cc2610a0328505` | 85,103 | 39 | 257 MB |
 
-- The files are too large for git → they are not stored in the repo. `python scripts/download_data.py` downloads them from the commits above and checks their SHA-256 (`games_2024.csv` `c755572b…`, `games_2026.csv` `1b48008b…`), so every run gets the same bytes.
+- The files are too large for git → they are not stored in the repo. The notebook (section I) downloads them from the commits above and checks their SHA-256 (`games_2024.csv` `c755572b…`, `games_2026.csv` `1b48008b…`), so every run gets the same bytes.
 - The 2024 snapshot has no `Discount` column.
 
 ## Variables
