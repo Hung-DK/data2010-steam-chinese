@@ -8,9 +8,7 @@ import altair as alt
 import streamlit as st
 
 import core
-
-BLUE, GREY = "#2626ff", "#9a9a9a"  # blue = the best choice, the same blue as in the report
-TEXT = "#808080"  # readable on a light and on a dark page
+from cached import BLUE, GREY, TEXT, load_models, load_tables
 
 # What to show for each advice of the report: the box, its icon, the title and the explanation.
 ADVICE = {
@@ -36,16 +34,6 @@ CHOICE_TITLES = {
     "Chinese + 1-4 other languages": "Add Chinese together with 1-4 other languages",
     "Chinese + 5+ other languages": "Add Chinese together with 5 or more other languages",
 }
-
-
-@st.cache_resource(show_spinner="Loading the models...")
-def load_models():
-    return core.load_models()
-
-
-@st.cache_data(show_spinner="Loading the games...")
-def load_tables():
-    return core.load_tables()
 
 
 def ask_for_the_game(genres):
