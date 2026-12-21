@@ -15,6 +15,8 @@ from statsmodels.iolib.smpickle import load_pickle
 ROOT = Path(__file__).resolve().parent.parent
 # The project's repo, linked from the app. Switch to the new repo in this one place when the project moves (Day 6).
 REPO_URL = "https://github.com/theonlypgk/data2010-steam-chinese"
+NOTEBOOK_URL = f"{REPO_URL}/blob/main/scripts/steam_chinese_analysis.ipynb"
+DATASET_URL = "https://huggingface.co/datasets/FronkonGames/steam-games-dataset"
 
 
 def load_models(root=ROOT):
@@ -104,12 +106,13 @@ def best_language_choice(estimate):
 
 
 def load_tables(root=ROOT):
-    """Return the tables the app reads: the cleaned games, the SQ3 advice and the SQ2 result per language choice."""
+    """Return the tables the app reads: the cleaned games and the results of the notebook."""
     root = Path(root)
     return {"games": pd.read_csv(root / "outputs" / "tables" / "pcd_games_clean.csv"),
             "advice": pd.read_csv(root / "outputs" / "results" / "sq3_advice.csv", index_col="genre"),
             "language_choices": pd.read_csv(root / "outputs" / "results" / "sq2_by_languages_added.csv",
-                                            index_col="other languages added")}
+                                            index_col="other languages added"),
+            "model_tests": pd.read_csv(root / "outputs" / "results" / "sq1_test_per_genre.csv", index_col="genre")}
 
 
 def advice(tables, genre):
@@ -129,3 +132,39 @@ def similar_games(tables, profile, k=10):
     similar = games[same].sort_values("reviews_per_month", ascending=False)
     similar = similar.assign(steam_url="https://store.steampowered.com/app/" + similar["app_id"].astype(str))
     return similar[similar["has_zh"] == 1].head(k), similar[similar["has_zh"] == 0].head(k)
+
+
+MIN_GAMES = 30  # fewer games than this give no reliable median (the same minimum as 4.2.1 in the README)
+
+
+def compare_games(tables, by=None, filters=None):
+    """Compare the games with and without Chinese: number of games, median reviews per month, share with Chinese.
+
+    A side with fewer than MIN_GAMES games gets no median (NaN).
+    by = the column to split the games by, one row per group (None = all games in one row).
+    filters = the games to keep, as {column: value}.
+    """
+    games = tables["games"]
+    for column, value in (filters or {}).items():
+        games = games[games[column] == value]
+    reviews = games.assign(group=games[by] if by else "All games").groupby(["group", "has_zh"])["reviews_per_month"]
+    # One column per side, 0 = without and 1 = with Chinese. reindex() adds a side that has no games at all.
+    count = reviews.size().unstack().reindex(columns=[0, 1]).fillna(0).astype(int)
+    median = reviews.median().unstack().reindex(columns=[0, 1]).where(count >= MIN_GAMES)
+    return pd.DataFrame({"without_games": count[0], "with_games": count[1],
+                         "without_median": median[0], "with_median": median[1],
+                         "share_with_pct": count[1] / (count[0] + count[1]) * 100})
+
+
+def advice_table(tables):
+    """Return the numbers and the advice of every genre as text, ready to show (README 5.3)."""
+    rows = {}
+    for genre, row in tables["advice"].drop(index="All genres").iterrows():
+        label = advice(tables, genre)
+        if label == "not enough data":
+            numbers = ("unclear", "too few games")
+        else:
+            numbers = (f"{int(row['with Chinese']):+d}% (at least {int(row['lowest']):+d}%)",
+                       f"{int(row['added later']):+d}% (at most {int(row['highest']):+d}%)")
+        rows[genre] = (*numbers, label[0].upper() + label[1:])
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["With Chinese", "Added later", "Advice"])

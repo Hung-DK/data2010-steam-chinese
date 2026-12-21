@@ -135,3 +135,57 @@ def test_similar_games_come_most_reviewed_first_with_a_steam_link(models, tables
     assert with_zh["reviews_per_month"].is_monotonic_decreasing
     first = with_zh.iloc[0]
     assert first["steam_url"] == f"https://store.steampowered.com/app/{first['app_id']}"
+
+
+# COMPARE GAMES: the real games behind the advice, for the Explorer page.
+# The expected medians were worked out from the csv file without the app's code.
+
+def test_all_games_compared_with_and_without_chinese(tables):
+    games = core.compare_games(tables).iloc[0]
+    assert (games["without_games"], games["with_games"]) == (32425, 14739)  # 47,164 games in the README
+    assert games["without_median"] == pytest.approx(0.731, abs=0.001)
+    assert games["with_median"] == pytest.approx(3.437, abs=0.001)
+    assert games["share_with_pct"] == pytest.approx(31, abs=0.5)  # 4.1.1 in the README
+
+
+def test_games_are_compared_within_each_group_and_filters_combine(tables):
+    genres = core.compare_games(tables, by="genre_group")
+    assert len(genres) == 9
+    assert (genres.loc["RPG", "without_games"], genres.loc["RPG", "with_games"]) == (2438, 1433)
+    assert genres.loc["RPG", "with_median"] == pytest.approx(7.750, abs=0.001)
+
+    rpg = core.compare_games(tables, filters={"genre_group": "RPG", "price_tier": "$10-20"}).iloc[0]
+    assert (rpg["without_games"], rpg["with_games"]) == (488, 545)
+    assert rpg["without_median"] == pytest.approx(2.458, abs=0.001)
+
+
+def test_a_side_with_fewer_than_30_games_has_a_count_but_no_median():
+    games = pd.DataFrame({"has_zh": [0] * 30 + [1] * 29, "genre_group": "RPG", "reviews_per_month": 2.0})
+    row = core.compare_games({"games": games}).iloc[0]
+    assert (row["without_games"], row["with_games"]) == (30, 29)
+    assert row["without_median"] == 2.0
+    assert pd.isna(row["with_median"])
+
+
+def test_groups_without_games_on_one_side_or_at_all_are_no_error():
+    games = pd.DataFrame({"has_zh": [0] * 30, "genre_group": "RPG", "reviews_per_month": 2.0})
+    row = core.compare_games({"games": games}).iloc[0]
+    assert (row["with_games"], row["share_with_pct"]) == (0, 0)
+    assert core.compare_games({"games": games}, filters={"genre_group": "Sports"}).empty
+
+
+# ADVICE TABLE: the SQ3 table of the report, with one row per genre.
+
+def test_advice_table_shows_the_numbers_of_the_report(tables):
+    table = core.advice_table(tables)
+    assert len(table) == 9
+    assert table.loc["Casual"].to_dict() == {"With Chinese": "+151% (at least +128%)",
+                                             "Added later": "+21% (at most +93%)",
+                                             "Advice": "Translate at launch"}
+    assert table.loc["Simulation", "Added later"] == "-26% (at most +28%)"
+
+
+@pytest.mark.parametrize("genre", ["Massively Multiplayer", "Racing", "Sports"])
+def test_advice_table_shows_no_numbers_for_a_small_genre(tables, genre):
+    assert core.advice_table(tables).loc[genre].to_dict() == {
+        "With Chinese": "unclear", "Added later": "too few games", "Advice": "Not enough data"}
