@@ -70,3 +70,9 @@ def test_the_advice_of_all_genres_is_listed():
     table = open_page().table[0].value
     assert len(table) == 9
     assert table.loc["RPG", "Advice"] == "Translate at launch, later may also help"
+
+
+def test_the_genre_chart_warns_about_genres_with_too_few_games_for_advice():
+    warning = "Too few games for advice: Massively Multiplayer, Racing, Sports"
+    assert warning in text_of(open_page())
+    assert warning not in text_of(open_page(by="price_tier"))

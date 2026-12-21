@@ -6,7 +6,7 @@ import altair as alt
 import streamlit as st
 
 import core
-from cached import BLUE, GREY, TEXT, load_models, load_tables
+from cached import GREY, TEXT, blue, load_models, load_tables
 
 ALL = "All"
 # The four things a game is compared on: column in the data -> name on the page.
@@ -50,8 +50,8 @@ def show_tiles(games, gain):
             "The Estimator page makes that fair comparison for your game.", icon="ℹ️")
 
 
-def show_chart(groups, by, order):
-    """Show a pair of bars, without and with Chinese, for each group."""
+def show_chart(groups, by, order, no_advice):
+    """Show a pair of bars, without and with Chinese, for each group. no_advice = the groups too small for advice."""
     st.subheader(f"By {COLUMNS[by].lower()}")
     enough = groups.dropna(subset=["without_median", "with_median"])
     if not enough.empty:
@@ -68,12 +68,15 @@ def show_chart(groups, by, order):
             x=alt.X("reviews per month:Q", title=None, axis=None),
             tooltip=[alt.Tooltip("group:N", title=COLUMNS[by]), alt.Tooltip("side:N", title="Games"),
                      alt.Tooltip("reviews per month:Q", format=",.1f"), alt.Tooltip("games:Q", title="number of games", format=",")])
-        color = alt.Color("side:N", scale=alt.Scale(domain=sides, range=[GREY, BLUE]),
+        color = alt.Color("side:N", scale=alt.Scale(domain=sides, range=[GREY, blue()]),
                           legend=alt.Legend(title=None, orient="top"))
         chart = bars.mark_bar(size=14, cornerRadiusEnd=4).encode(color=color) + bars.mark_text(
             align="left", dx=6, fontSize=13, color=TEXT).encode(text=alt.Text("reviews per month:Q", format=",.1f"))
         st.altair_chart(chart.properties(height=50 + 46 * len(enough)))
         st.caption("Reviews per month of the middle game in each group.")
+        small = [group for group in enough.index if group in no_advice]
+        if small:
+            st.caption(f"⚠️ Too few games for advice: {', '.join(small)}. A few popular games can change their bars a lot.")
     missing = [range_text(group) for group in order if group not in enough.index]
     if missing:
         st.caption(f"Too few games to compare (fewer than {core.MIN_GAMES} with or without Chinese): "
@@ -103,5 +106,6 @@ if total.empty or total[["without_median", "with_median"]].isna().any(axis=None)
                "needed. Set one of the filters back to All.", icon="⚠️")
 else:
     show_tiles(total.iloc[0], int(tables["advice"].loc["All genres", "with Chinese"]))
-    show_chart(core.compare_games(tables, by=by, filters=filters), by, levels[by])
+    no_advice = [genre for genre in levels["genre_group"] if core.advice(tables, genre) == "not enough data"]
+    show_chart(core.compare_games(tables, by=by, filters=filters), by, levels[by], no_advice)
 show_advice_table(tables)

@@ -8,7 +8,7 @@ import altair as alt
 import streamlit as st
 
 import core
-from cached import BLUE, GREY, TEXT, load_models, load_tables
+from cached import GREY, TEXT, blue, load_models, load_tables
 
 # What to show for each advice of the report: the box, its icon, the title and the explanation.
 ADVICE = {
@@ -88,7 +88,7 @@ def show_released_game(models, tables, profile, reviews):
         y=alt.Y("languages added:N", sort=order, title=None, axis=alt.Axis(labelLimit=260, ticks=False, domain=False)),
         x=alt.X("new reviews per month:Q", title=None, axis=None),
         tooltip=["languages added", alt.Tooltip("new reviews per month:Q", format=",.1f")])
-    color = alt.condition(alt.datum["languages added"] == best, alt.value(BLUE), alt.value(GREY))
+    color = alt.condition(alt.datum["languages added"] == best, alt.value(blue()), alt.value(GREY))
     chart = bars.mark_bar(size=20, cornerRadiusEnd=4).encode(color=color) + bars.mark_text(
         align="left", dx=6, fontSize=14, color=TEXT).encode(text=alt.Text("new reviews per month:Q", format=",.1f"))
     st.altair_chart(chart.properties(height=230))
@@ -121,6 +121,7 @@ def show_similar_games(tables, profile):
 
 
 st.title("Should we translate into Chinese?")
+st.markdown("Find out in 30 seconds whether games like yours reach more players with a Simplified Chinese translation.")
 models, tables = load_models(), load_tables()
 genre, price, languages, year, reviews = ask_for_the_game(models["levels"]["genre_group"])
 profile = core.to_profile(models, genre, year, price, languages)

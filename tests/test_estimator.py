@@ -99,3 +99,7 @@ def test_the_largest_values_a_studio_can_enter_give_a_result(released):
     assert limits["price"] == (0, 1000) and limits["languages"] == (0, 99)
     if released:
         assert limits["reviews"] == (10, 10_000_000)
+
+
+def test_the_page_starts_with_what_the_studio_can_find_out():
+    assert "Find out in 30 seconds" in text_of(open_page("RPG", 15.0, 2))

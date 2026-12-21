@@ -3,8 +3,13 @@ import streamlit as st
 
 import core
 
-BLUE, GREY = "#2626ff", "#9a9a9a"  # blue = what to look at (the same blue as in the report), grey = the comparison
+GREY = "#9a9a9a"  # the comparison
 TEXT = "#808080"  # readable on a light and on a dark page
+
+
+def blue():
+    """Return the colour of what to look at: the blue of the report, or a lighter one on a dark page."""
+    return "#5c5cff" if st.context.theme.type == "dark" else "#2626ff"
 
 
 @st.cache_resource(show_spinner="Loading the models...")

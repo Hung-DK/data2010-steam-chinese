@@ -1,0 +1,11 @@
+# Look of the app. The blue is the one of the report's charts; dark mode needs a lighter blue to stay readable.
+# app/cached.py uses the same two blues for the charts.
+[theme.light]
+primaryColor = "#2626ff"
+
+[theme.dark]
+primaryColor = "#5c5cff"
+
+[client]
+toolbarMode = "viewer"     # no developer buttons
+showErrorDetails = "none"  # never show code to a studio
