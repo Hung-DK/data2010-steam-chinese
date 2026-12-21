@@ -87,6 +87,10 @@ LANGUAGE_CHOICES = {
     "5+ other languages, no Chinese": "no_chinese_5_plus",
 }
 MIN_REVIEWS = 10  # the models were trained on games with at least 10 reviews
+# The largest values a studio can enter, just above the largest ones in the data.
+MAX_REVIEWS = 10_000_000  # most reviewed game: 8.8 million
+MAX_PRICE = 1000.0  # most expensive game: $266.60
+MAX_OTHER_LANGS = 99  # games with 100 or more languages were removed from the data
 
 
 def estimate_released_game(models, profile, current_reviews):

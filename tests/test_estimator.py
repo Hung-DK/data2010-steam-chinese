@@ -17,7 +17,7 @@ def open_page(genre, price, languages, released=False, year=None, reviews=None):
     if released:
         page.number_input(key="year").set_value(year)
         page.number_input(key="reviews").set_value(reviews).run()
-    assert not page.exception
+    assert not page.exception and not page.error  # streamlit_app.py turns an exception into a friendly error
     return page
 
 
@@ -87,3 +87,15 @@ def test_the_page_says_the_numbers_do_not_prove_that_chinese_is_the_cause():
 def test_every_other_genre_gives_a_result(genre, released):
     page = open_page(genre, 0.0, 12, released=released, year=2016, reviews=10)
     assert page.metric or page.get("vega_lite_chart")
+
+
+# INPUT LIMITS: no value a studio can type may break the page.
+
+@pytest.mark.parametrize("released", [False, True])
+def test_the_largest_values_a_studio_can_enter_give_a_result(released):
+    page = open_page("Action", 1000.0, 99, released=released, year=2026, reviews=10_000_000)
+    assert page.metric or page.get("vega_lite_chart")
+    limits = {box.key: (box.min, box.max) for box in page.number_input}
+    assert limits["price"] == (0, 1000) and limits["languages"] == (0, 99)
+    if released:
+        assert limits["reviews"] == (10, 10_000_000)

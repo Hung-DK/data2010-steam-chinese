@@ -41,16 +41,17 @@ def ask_for_the_game(genres):
     left, right = st.columns(2)
     genre = left.selectbox("Genre", genres, key="genre",
                            help="The first genre in your Steam tags. For a new game, use the genre of the most similar games.")
-    price = right.number_input("List price (USD)", min_value=0.0, value=14.99, step=1.0, key="price",
+    price = right.number_input("List price (USD)", min_value=0.0, max_value=core.MAX_PRICE, value=14.99, step=1.0, key="price",
                                help="The full price without a discount. 0 = free game.")
-    languages = left.number_input("Number of other languages", min_value=0, value=0, step=1, key="languages",
+    languages = left.number_input("Number of other languages", min_value=0, max_value=core.MAX_OTHER_LANGS, value=0, step=1, key="languages",
                                   help="All languages the game has or will have, without Simplified Chinese.")
     released = st.toggle("The game is already on Steam, without Chinese", key="released")
     year = reviews = None
     if released:
         left, right = st.columns(2)
         year = left.number_input("Release year", min_value=1990, max_value=date.today().year, value=2022, step=1, key="year")
-        reviews = right.number_input("Number of reviews now", min_value=core.MIN_REVIEWS, value=100, step=10, key="reviews",
+        reviews = right.number_input("Number of reviews now", min_value=core.MIN_REVIEWS, max_value=core.MAX_REVIEWS, value=100,
+                                     step=10, key="reviews",
                                      help=f"Positive and negative reviews together. At least {core.MIN_REVIEWS}, "
                                           "like the games in the data.")
     return genre, price, languages, year, reviews
