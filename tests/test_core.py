@@ -9,6 +9,13 @@ import core
 RESULTS = Path(__file__).resolve().parent.parent / "outputs" / "results"
 
 
+# MODELS: only the ones the app uses, because loading all of them makes the start slow.
+
+def test_only_the_models_the_app_uses_are_loaded(models):
+    assert set(models) == {"sq1_action", "sq1_adventure", "sq1_casual", "sq1_massively_multiplayer", "sq1_racing", "sq1_rpg",
+                           "sq1_simulation", "sq1_sports", "sq1_strategy", "sq2_choice", "levels"}
+
+
 # GAME PROFILE: a studio's raw answers go into the same ranges the models were trained on.
 
 @pytest.mark.parametrize("price, expected", [(0, "free"), (4.99, "<$5"), (9.99, "$5-10"), (14.99, "$10-20"), (59.99, ">$20")])

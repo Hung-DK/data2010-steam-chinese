@@ -19,12 +19,20 @@ NOTEBOOK_URL = f"{REPO_URL}/blob/main/scripts/steam_chinese_analysis.ipynb"
 DATASET_URL = "https://huggingface.co/datasets/FronkonGames/steam-games-dataset"
 
 
+def _file_name(name):
+    """Turn a model name into its file name, as the notebook saves it: "sq1_Massively Multiplayer" -> "sq1_massively_multiplayer"."""
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
 def load_models(root=ROOT):
-    """Return the saved models by file name (sq1_total, sq1_rpg, ...) and the ranges under "levels"."""
+    """Return the models the app uses by file name (sq1_rpg, ..., sq2_choice) and the ranges under "levels".
+
+    The notebook saves more models. They are not loaded, because the app would start more slowly.
+    """
     folder = Path(root) / "outputs" / "models"
-    models = {path.stem: load_pickle(path) for path in folder.glob("*.pickle")}
-    models["levels"] = json.loads((folder / "levels.json").read_text(encoding="utf-8"))
-    return models
+    levels = json.loads((folder / "levels.json").read_text(encoding="utf-8"))
+    names = [_file_name(f"sq1_{genre}") for genre in levels["genre_group"]] + ["sq2_choice"]
+    return {name: load_pickle(folder / f"{name}.pickle") for name in names} | {"levels": levels}
 
 
 def _cut(levels, column, value):
@@ -46,11 +54,6 @@ def to_profile(models, genre, release_year, price, n_other_langs):
     return pd.DataFrame({"genre_group": [genre], "year_band": [year_band],
                          "price_tier": [_cut(levels, "price_tier", price)],
                          "n_other_langs_bin": [_cut(levels, "n_other_langs_bin", n_other_langs)]})
-
-
-def _file_name(name):
-    """Turn a model name into its file name, as the notebook saves it: "sq1_Massively Multiplayer" -> "sq1_massively_multiplayer"."""
-    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
 
 
 @dataclass(frozen=True)
