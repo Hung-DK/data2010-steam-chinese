@@ -9,7 +9,7 @@ tables = load_tables()
 games = tables["games"]
 
 st.title("How we got the numbers")
-st.markdown("This app shows the results of a student project (DATA2010 Data Science Programming). It uses the number of reviews to "
+st.markdown("This app shows the results of our student project in Data Science Programming (DATA2010). It uses the number of reviews to "
             "compare how many players games reach, because Steam does not publish sales.")
 
 st.subheader("From the data to the advice")
