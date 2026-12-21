@@ -9,4 +9,5 @@ st.set_page_config(page_title="Should we translate into Chinese?", page_icon="�
 st.navigation([
     st.Page(PAGES / "estimator.py", title="Estimator", icon="🎮", default=True),
     st.Page(PAGES / "explorer.py", title="Explorer", icon="🔎"),
+    st.Page(PAGES / "method.py", title="Method", icon="📖"),
 ]).run()
