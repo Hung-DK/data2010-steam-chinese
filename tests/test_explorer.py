@@ -76,3 +76,8 @@ def test_the_genre_chart_warns_about_genres_with_too_few_games_for_advice():
     warning = "Too few games for advice: Massively Multiplayer, Racing, Sports"
     assert warning in text_of(open_page())
     assert warning not in text_of(open_page(by="price_tier"))
+
+
+def test_the_page_tells_a_new_visitor_what_to_do():
+    text = text_of(open_page())
+    assert "How to use it" in text and "what to compare by" in text and "other filters" in text

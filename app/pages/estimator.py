@@ -122,6 +122,9 @@ def show_similar_games(tables, profile):
 
 st.title("Should we translate into Chinese?")
 st.markdown("Find out in 30 seconds whether games like yours reach more players with a Simplified Chinese translation.")
+st.markdown("**How to use it:** Enter the genre, price and number of other languages of your game. If it is already on Steam "
+            "without Chinese, switch on the toggle and add its release year and number of reviews. The answer appears below "
+            "and updates as you change a value.")
 models, tables = load_models(), load_tables()
 genre, price, languages, year, reviews = ask_for_the_game(models["levels"]["genre_group"])
 profile = core.to_profile(models, genre, year, price, languages)

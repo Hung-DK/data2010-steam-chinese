@@ -94,6 +94,8 @@ def show_advice_table(tables):
 
 st.title("Explore the games")
 st.markdown("See how many reviews real Steam games get with and without Simplified Chinese.")
+st.markdown("**How to use it:** Choose what to compare by (genre, release year, price or other languages). The chart then shows "
+            "one pair of bars for each group. Use the other filters to narrow down to games like yours.")
 models, tables = load_models(), load_tables()
 levels = models["levels"]
 by, filters = ask_for_the_games(levels)

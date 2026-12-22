@@ -103,3 +103,8 @@ def test_the_largest_values_a_studio_can_enter_give_a_result(released):
 
 def test_the_page_starts_with_what_the_studio_can_find_out():
     assert "Find out in 30 seconds" in text_of(open_page("RPG", 15.0, 2))
+
+
+def test_the_page_tells_a_new_visitor_what_to_do():
+    text = text_of(open_page("RPG", 15.0, 2))
+    assert "How to use it" in text and "switch on the toggle" in text and "updates as you change a value" in text
